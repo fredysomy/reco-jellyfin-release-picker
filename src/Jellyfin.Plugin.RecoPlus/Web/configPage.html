@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <title>Reco+</title>
+    <title>Reco+ Release Picker</title>
 </head>
 <body>
 <div id="RecoPlusConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
@@ -235,14 +235,14 @@
                 }
             </style>
 
-            <div class="rp-head"><h2>Reco+</h2><span class="mute" id="rpVersion"></span>
+            <div class="rp-head"><h2>Reco+ Release Picker</h2><span class="mute" id="rpVersion"></span>
                 <span class="rp-links"><a id="rpLinkDocs" href="https://github.com/crocodile13/jellyfin-plugin-recoplus/wiki" target="_blank" rel="noopener noreferrer">Documentation</a><a href="https://github.com/crocodile13/jellyfin-plugin-recoplus/issues/new?template=bug_report.yml" target="_blank" rel="noopener noreferrer">Report a problem</a><a href="https://github.com/crocodile13/jellyfin-plugin-recoplus" target="_blank" rel="noopener noreferrer">GitHub</a></span></div>
             <p class="rp-sub">Personal recommendations instead of Jellyfin's, computed in the background and cached: no page waits. A part that no longer fits the Jellyfin version disables itself and Jellyfin resumes its normal behavior for it. Hover over “?” for help on a setting.</p>
             <div id="rpAlerts"></div>
 
             <div class="rp-tabs">
                 <!-- the tabs alone (a tablist holds only tabs); its box leaves the layout to .rp-tabs -->
-                <div class="rp-tablist" role="tablist" aria-label="Reco+ settings">
+                <div class="rp-tablist" role="tablist" aria-label="Reco+ Release Picker settings">
                 <button type="button" class="rp-tab on" data-tab="etat">Status</button>
                 <button type="button" class="rp-tab" data-tab="general">General</button>
                 <button type="button" class="rp-tab" data-tab="accueil">Home</button>
@@ -3586,7 +3586,7 @@
       }
     
       // src/Jellyfin.Plugin.RecoPlus/Web/configPage/main.js
-      var pluginId = "6b1f3c52-8d0e-4f7a-9c41-2e5d7a90c3b8";
+      var pluginId = "af1d4385-4a91-48e9-9684-d526746eb2c8";
       var timer = null;
       page.addEventListener("change", fieldChanged);
       page.addEventListener("input", fieldChanged);
