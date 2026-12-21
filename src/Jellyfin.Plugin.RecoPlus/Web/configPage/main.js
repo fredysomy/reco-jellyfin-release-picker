@@ -13,7 +13,7 @@ import { recomputeAndPreview, refresh } from './status.js';
 import { globalOptions, loadGenres, tokenField } from './tokens.js';
 import { $, UI_STALE, api, download, el, loadUi, numberOf, page, stored } from './util.js';
 
-var pluginId = '6b1f3c52-8d0e-4f7a-9c41-2e5d7a90c3b8';
+var pluginId = 'af1d4385-4a91-48e9-9684-d526746eb2c8';
 var timer = null;
 page.addEventListener('change', fieldChanged);
 page.addEventListener('input', fieldChanged);
