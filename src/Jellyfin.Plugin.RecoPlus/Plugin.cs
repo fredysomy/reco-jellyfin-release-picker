@@ -10,7 +10,7 @@ using RecoPlus.Engine;
 
 namespace Jellyfin.Plugin.RecoPlus;
 
-/// <summary>Reco+: personal recommendations that replace Jellyfin's.</summary>
+/// <summary>Reco+ Release Picker: personal recommendations that replace Jellyfin's, with a Radarr/Sonarr release picker.</summary>
 public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     /// <summary>Fixed identifier of the plugin.</summary>
@@ -36,7 +36,7 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public static Plugin? Instance { get; private set; }
 
     /// <inheritdoc />
-    public override string Name => "Reco+";
+    public override string Name => "Reco+ Release Picker";
 
     /// <inheritdoc />
     public override Guid Id => PluginGuid;
@@ -120,12 +120,12 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public IEnumerable<PluginPageInfo> GetPages()
     {
         var ns = GetType().Namespace;
-        // « Reco+ » entry in the Extensions section of the dashboard menu; Material icon « style » (stacked posters), replaced
+        // « Reco+ Release Picker » entry in the Extensions section of the dashboard menu; Material icon « style » (stacked posters), replaced
         // by the logo by the web interface script (client.js)
         yield return new PluginPageInfo
         {
             Name = "RecoPlus",
-            DisplayName = "Reco+",
+            DisplayName = "Reco+ Release Picker",
             EmbeddedResourcePath = ns + ".Web.configPage.html",
             EnableInMainMenu = true,
             MenuIcon = "style",
