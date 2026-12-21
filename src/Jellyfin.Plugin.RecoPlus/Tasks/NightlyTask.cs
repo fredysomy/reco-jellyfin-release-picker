@@ -29,7 +29,7 @@ public sealed class NightlyTask : IScheduledTask
     public string Description => Texts.T("Recomputes recommendations for all accounts (library, histories, Seerr, extended mode).", I18n.Lang());
 
     /// <inheritdoc />
-    public string Category => "Reco+";
+    public string Category => "Reco+ Release Picker";
 
     /// <inheritdoc />
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
@@ -56,7 +56,7 @@ public sealed class CalibrationTask : IScheduledTask
     public string Description => Texts.T("Replays the history to propose engine settings. Applies nothing: the result is shown on the plugin page.", I18n.Lang());
 
     /// <inheritdoc />
-    public string Category => "Reco+";
+    public string Category => "Reco+ Release Picker";
 
     /// <inheritdoc />
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
