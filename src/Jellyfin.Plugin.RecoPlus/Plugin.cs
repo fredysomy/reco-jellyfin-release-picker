@@ -14,7 +14,7 @@ namespace Jellyfin.Plugin.RecoPlus;
 public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     /// <summary>Fixed identifier of the plugin.</summary>
-    public static readonly Guid PluginGuid = Guid.Parse("6b1f3c52-8d0e-4f7a-9c41-2e5d7a90c3b8");
+    public static readonly Guid PluginGuid = Guid.Parse("af1d4385-4a91-48e9-9684-d526746eb2c8");
 
     /// <summary>
     /// Jellyfin versions (major.minor) this plugin is built and tested for: compiled against the oldest (<c>targetAbi</c>),
