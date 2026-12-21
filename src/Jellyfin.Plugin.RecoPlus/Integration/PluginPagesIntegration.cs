@@ -86,7 +86,7 @@ public sealed class PluginPagesIntegration : BackgroundService
             {
                 Id = PageId,
                 Url = "/RecoPlus/UserPage",
-                DisplayText = "Reco+",
+                DisplayText = "Reco+ Release Picker",
                 Icon = "style",
                 IsEnabledAssembly = typeof(PluginPagesIntegration).Assembly.FullName,
                 IsEnabledClass = nameof(PluginPagesIntegration),
