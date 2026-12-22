@@ -8,11 +8,11 @@ using RecoPlus.Engine;
 namespace Jellyfin.Plugin.RecoPlus.Data;
 
 /// <summary>
-/// Secrets (Jellyseerr API key, webhook URL and token) in a separate file, mode 600, never sent back by the API (only
-/// the « set / not set » state and the last 4 characters are exposed). The Seerr key and the webhook token are bound to
-/// the address they were typed for (<see cref="GetFor"/>): an address changed afterwards never gets them until they are
-/// typed again. A secret stored before this binding (before 1.4.0) binds to the first address it serves, the one that was
-/// already stored.
+/// Secrets (Jellyseerr, Radarr and Sonarr API keys, webhook URL and token) in a separate file, mode 600, never sent
+/// back by the API (only the « set / not set » state and the last 4 characters are exposed). The Seerr, Radarr and
+/// Sonarr keys and the webhook token are bound to the address they were typed for (<see cref="GetFor"/>): an address
+/// changed afterwards never gets them until they are typed again. A secret stored before this binding (before 1.4.0)
+/// binds to the first address it serves, the one that was already stored.
 /// </summary>
 public sealed class SecretStore
 {
@@ -102,14 +102,6 @@ public sealed class SecretStore
         }
     }
 
-    // under the lock: stored address a secret relates to
-    private string? SavedUrlOf(string name) => name switch
-    {
-        SeerrApiKey => Plugin.Instance?.Configuration.SeerrUrl is { Length: > 0 } u ? u : null,
-        WebhookToken => _cache!.TryGetValue(WebhookUrl, out var w) && !string.IsNullOrWhiteSpace(w) ? w : null,
-        _ => null,
-    };
-
     /// <summary>The secret exists but is bound to another address than <paramref name="url"/> (to type again).</summary>
     public bool BoundElsewhere(string name, string? url)
     {
@@ -119,6 +111,40 @@ public sealed class SecretStore
             return _cache!.ContainsKey(name) && _cache.TryGetValue(name + BoundSuffix, out var bound) && !SameUrl(bound, url);
         }
     }
+
+    /// <summary>Name of a secret the store accepts.</summary>
+    public static bool IsKnown(string? name) => name is not null && Array.IndexOf(Known, name) >= 0;
+
+    /// <summary>
+    /// Address a secret is bound to when written from the settings form: the address typed for it, otherwise the stored
+    /// address of the service it belongs to.
+    /// </summary>
+    public string? BoundUrlFor(string name, string? forUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(forUrl))
+        {
+            return forUrl.Trim();
+        }
+
+        return name switch
+        {
+            SeerrApiKey => Plugin.Instance?.Configuration.SeerrUrl,
+            WebhookToken => Get(WebhookUrl),
+            RadarrApiKey => Plugin.Instance?.Configuration.RadarrUrl,
+            SonarrApiKey => Plugin.Instance?.Configuration.SonarrUrl,
+            _ => null,
+        };
+    }
+
+    // under the lock: stored address a secret relates to
+    private string? SavedUrlOf(string name) => name switch
+    {
+        SeerrApiKey => Plugin.Instance?.Configuration.SeerrUrl is { Length: > 0 } u ? u : null,
+        WebhookToken => _cache!.TryGetValue(WebhookUrl, out var w) && !string.IsNullOrWhiteSpace(w) ? w : null,
+        RadarrApiKey => Plugin.Instance?.Configuration.RadarrUrl is { Length: > 0 } u ? u : null,
+        SonarrApiKey => Plugin.Instance?.Configuration.SonarrUrl is { Length: > 0 } u ? u : null,
+        _ => null,
+    };
 
     /// <summary>Same address (host case, trailing slash and spaces ignored; query and fragment ignored).</summary>
     public static bool SameUrl(string? a, string? b)
@@ -134,7 +160,7 @@ public sealed class SecretStore
     /// </summary>
     public void Set(string name, string? value, string? boundTo = null)
     {
-        if (Array.IndexOf(Known, name) < 0)
+        if (!IsKnown(name))
         {
             throw new ArgumentException("unknown secret", nameof(name));   // i18n:skip (interne)
         }
