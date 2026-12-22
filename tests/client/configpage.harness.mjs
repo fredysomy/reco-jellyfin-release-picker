@@ -26,7 +26,11 @@ function pageWithoutCode() {
     d.window.document.querySelectorAll('script, style').forEach((e) => e.remove());
     return d;
 }
-const csProps = (file) => new Set([...repoText(file).matchAll(/public\s+[\w<>?.,\s]+?\s+(\w+)\s*\{\s*get;\s*set;/g)].map((m) => m[1]));
+const csProps = (file) => {
+    const cut = file.lastIndexOf('/'), dir = file.slice(0, cut), stem = file.slice(cut + 1).replace(/\.cs$/, '');
+    const files = readdirSync(join(ROOT, dir)).filter((f) => f === stem + '.cs' || (f.startsWith(stem + '.') && f.endsWith('.cs')));
+    return new Set(files.flatMap((f) => [...repoText(dir + '/' + f).matchAll(/public\s+[\w<>?.,\s]+?\s+(\w+)\s*\{\s*get;\s*set;/g)].map((m) => m[1])));
+};
 const PROPS = {
     c: csProps('src/Jellyfin.Plugin.RecoPlus/Configuration/PluginConfiguration.cs'),
     e: csProps('src/RecoPlus.Engine/Settings.cs'),
