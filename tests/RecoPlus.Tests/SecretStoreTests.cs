@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Jellyfin.Plugin.RecoPlus.Data;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,4 +32,31 @@ public class SecretStoreTests
             Directory.Delete(dir, true);
         }
     }
+    [Fact]
+    public void RadarrAndSonarrKeysUseTheSameBoundSecretStore()
+    {
+        var dir = Directory.CreateTempSubdirectory("recoplus-secrets-").FullName;
+        try
+        {
+            var store = new SecretStore(NullLogger<SecretStore>.Instance, () => Path.Join(dir, "secrets.json"));
+            Assert.True(SecretStore.IsKnown(SecretStore.RadarrApiKey));
+            Assert.True(SecretStore.IsKnown(SecretStore.SonarrApiKey));
+            Assert.False(SecretStore.IsKnown("OtherKey"));
+            Assert.Throws<ArgumentException>(() => store.Set("OtherKey", "x"));
+
+            store.Set(SecretStore.RadarrApiKey, "radarr-key-1234", "http://radarr:7878");
+            Assert.Equal("radarr-key-1234", store.GetFor(SecretStore.RadarrApiKey, "http://RADARR:7878/"));
+            Assert.Null(store.GetFor(SecretStore.RadarrApiKey, "http://other:7878"));
+            Assert.True(store.BoundElsewhere(SecretStore.RadarrApiKey, "http://other:7878"));
+
+            // values typed in the form are trimmed; without one, the binding lookup delegates to the service URL
+            Assert.Equal("http://radarr:7878", store.BoundUrlFor(SecretStore.RadarrApiKey, "  http://radarr:7878  "));
+            Assert.Null(store.BoundUrlFor("OtherKey", " "));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
 }
