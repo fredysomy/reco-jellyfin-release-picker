@@ -25,7 +25,13 @@ public sealed class SecretStore
     /// <summary>Webhook token (Gotify).</summary>
     public const string WebhookToken = "WebhookToken";
 
-    private static readonly string[] Known = { SeerrApiKey, WebhookUrl, WebhookToken };
+    /// <summary>Radarr API key.</summary>
+    public const string RadarrApiKey = "RadarrApiKey";
+
+    /// <summary>Sonarr API key.</summary>
+    public const string SonarrApiKey = "SonarrApiKey";
+
+    private static readonly string[] Known = { SeerrApiKey, WebhookUrl, WebhookToken, RadarrApiKey, SonarrApiKey };
 
     /// <summary>Suffix of the entry that remembers the address a secret is bound to.</summary>
     private const string BoundSuffix = "@url";
