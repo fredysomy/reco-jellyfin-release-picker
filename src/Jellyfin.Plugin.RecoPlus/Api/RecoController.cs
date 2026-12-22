@@ -752,7 +752,7 @@ public sealed class RecoController : RecoControllerBase
     [Authorize(Policy = Policies.RequiresElevation)]
     public ActionResult Secret([FromBody] SecretBody body)
     {
-        if (body.Name is not (SecretStore.SeerrApiKey or SecretStore.WebhookUrl or SecretStore.WebhookToken))
+        if (!SecretStore.IsKnown(body.Name))
         {
             return BadRequest(Msg("unknown secret"));
         }
@@ -762,14 +762,8 @@ public sealed class RecoController : RecoControllerBase
             return BadRequest(Msg("value too long"));
         }
 
-        // Seerr key and webhook token: bound to the address they are typed for (never sent to another)
-        var forUrl = string.IsNullOrWhiteSpace(body.For) ? null : body.For.Trim();
-        string? bound = body.Name switch
-        {
-            SecretStore.SeerrApiKey => forUrl ?? Plugin.Instance!.Configuration.SeerrUrl,
-            SecretStore.WebhookToken => forUrl ?? _secrets.Get(SecretStore.WebhookUrl),
-            _ => null,
-        };
+        // Seerr, webhook and Radarr/Sonarr keys: bound to the address they are typed for (never sent to another)
+        var bound = _secrets.BoundUrlFor(body.Name, body.For);
         try
         {
             _secrets.Set(body.Name, body.Value, bound);
