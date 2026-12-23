@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Jellyfin.Plugin.RecoPlus.Data;
 using Jellyfin.Plugin.RecoPlus.Integration;
+using Jellyfin.Plugin.RecoPlus.ReleasePicker;
 using Jellyfin.Plugin.RecoPlus.Seerr;
 using Jellyfin.Plugin.RecoPlus.Service;
 using MediaBrowser.Controller;
@@ -28,6 +29,8 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
         // no HTTP logging: it would write each request's address, and a Discord webhook's address holds its token
         services.AddHttpClient(SeerrClient.HttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
         services.AddHttpClient(Notifier.HttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
+        services.AddHttpClient(ReleaseService.RadarrHttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
+        services.AddHttpClient(ReleaseService.SonarrHttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
         services.AddSingleton<SecretStore>();
         services.AddSingleton<HistoryStore>();
         services.AddSingleton<AccountData>();
@@ -51,6 +54,7 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
             () => Plugin.Instance is null ? null : System.IO.Path.Join(Plugin.Instance.DataFolderPath, "activite.json"),
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ActivityStore>>()));
         services.AddSingleton<SeerrService>();
+        services.AddSingleton<ReleaseService>();
         services.AddSingleton<RecoService>();
         services.AddSingleton<CalibrationService>();
         services.AddSingleton<Notifier>();
