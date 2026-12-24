@@ -131,4 +131,27 @@ public class ReleaseClientTests
         await cl.GrabAsync("son-1", 4, CancellationToken.None);
         Assert.Contains("\"indexerId\":4", fake.Bodies[^1], StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task ErrorsAreReadableAndNeverLeakTheKeyOrFollowRedirects()
+    {
+        var fake = new Fake(r => r.RequestUri!.AbsolutePath switch
+        {
+            "/api/v3/movie" => new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("http://elsewhere:7878/movie?key=x") } },
+            "/api/v3/series" => Json(HttpStatusCode.Unauthorized, new { }),
+            _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>bad</html>") },
+        });
+        var radarr = new RadarrClient(new HttpClient(fake), "http://radarr:7878", "secret-key-9999");
+        var moved = await Assert.ThrowsAsync<ArrException>(() => radarr.MoviesAsync(CancellationToken.None));
+        Assert.Contains("http://elsewhere:7878/movie", moved.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret-key-9999", moved.Message, StringComparison.Ordinal);
+        var sonarr = new SonarrClient(new HttpClient(fake), "http://sonarr:8989", "secret-key-9999");
+        var refused = await Assert.ThrowsAsync<ArrException>(() => sonarr.SeriesAsync(CancellationToken.None));
+        Assert.Contains("401", refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret-key-9999", refused.Message, StringComparison.Ordinal);
+        var badJson = await Assert.ThrowsAsync<ArrException>(() => sonarr.VersionAsync(CancellationToken.None));
+        Assert.Contains("non-JSON", badJson.Message, StringComparison.Ordinal);
+        Assert.Throws<ArrException>(() => new RadarrClient(new HttpClient(fake), "ftp://radarr", "k"));
+        Assert.Throws<ArrException>(() => new RadarrClient(new HttpClient(fake), "http://radarr:7878", " "));
+    }
 }
