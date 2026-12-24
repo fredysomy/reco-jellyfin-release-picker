@@ -982,6 +982,7 @@
   "connected (v{0}) — {1} linked accounts, {2} requests, {3} watchlisted titles": "conectado (v{0}) — {1} cuentas vinculadas, {2} solicitudes, {3} títulos en listas de seguimiento",
   "connected (v{0}) — {1} linked accounts, {2} requests, {3} watchlisted titles ({4} unreadable lists)": "conectado (v{0}) — {1} cuentas vinculadas, {2} solicitudes, {3} títulos en listas de seguimiento ({4} listas ilegibles)",
   "connected to Seerr v{0} — {1, plural, one {# account linked} other {# accounts linked}} to Jellyfin": "conectado a Seerr v{0} — {1, plural, one {# cuenta vinculada} other {# cuentas vinculadas}} a Jellyfin",
+  "connected to {0} v{1}": "conectado a {0} v{1}",
   "content other than “mix”": "contenido distinto de «mezcla»",
   "country set for all accounts": "país fijado para todas las cuentas",
   "critics (Rotten Tomatoes…)": "críticos (Rotten Tomatoes…)",
