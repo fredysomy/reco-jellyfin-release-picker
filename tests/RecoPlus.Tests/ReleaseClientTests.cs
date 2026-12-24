@@ -82,4 +82,53 @@ public class ReleaseClientTests
         Assert.Equal("radarr-secret-1234", fake.Seen[0].Headers.GetValues("X-Api-Key").Single());
         Assert.Equal("5.1.0", await cl.VersionAsync(CancellationToken.None));
     }
+
+    [Fact]
+    public async Task SonarrListsSeriesEpisodesAndSearchesWithSeasonAndOptionalEpisode()
+    {
+        var paths = new List<string>();
+        var fake = new Fake(r =>
+        {
+            paths.Add(r.RequestUri!.PathAndQuery);
+            if (r.RequestUri!.AbsolutePath == "/api/v3/series")
+            {
+                return Json(HttpStatusCode.OK, new object[]
+                {
+                    new { id = 3, title = "Show", year = 2019, added = "2022-01-01T00:00:00Z", statistics = new { episodeCount = 10, episodeFileCount = 0 },
+                        seasons = new object[] { new { seasonNumber = 2, monitored = true, statistics = new { episodeCount = 5, episodeFileCount = 0 } }, new { seasonNumber = 1, monitored = true, statistics = new { episodeCount = 5, episodeFileCount = 0 } } } },
+                });
+            }
+
+            if (r.RequestUri!.AbsolutePath == "/api/v3/episode")
+            {
+                return Json(HttpStatusCode.OK, new object[]
+                {
+                    new { id = 40, seasonNumber = 1, episodeNumber = 2, title = "Two", airDateUtc = "2019-01-02T00:00:00Z", hasFile = false, monitored = true },
+                    new { id = 39, seasonNumber = 1, episodeNumber = 1, title = "One", hasFile = true, monitored = true },
+                });
+            }
+
+            return Json(HttpStatusCode.OK, new object[]
+            {
+                new { guid = "son-1", indexerId = 4, indexer = "Idx", title = "Show S01E01 1080p", size = 500L, seeders = 3, protocol = "usenet",
+                    quality = new { quality = new { name = "WEBDL-1080p" } }, languages = new[] { new { name = "French" } }, seasonNumber = 1, mappedSeasonNumber = 1, rejections = Array.Empty<string>() },
+            });
+        });
+        var cl = new SonarrClient(new HttpClient(fake), "http://sonarr:8989", "sonarr-secret-1234");
+        var series = await cl.SeriesAsync(CancellationToken.None);
+        Assert.Equal("Show", series.Single().Title);
+        Assert.Equal(new[] { 1, 2 }, series.Single().Seasons.Select(s => s.SeasonNumber));
+        Assert.False(series.Single().HasFile);
+        var episodes = await cl.EpisodesAsync(3, 1, CancellationToken.None);
+        Assert.Equal(new[] { 39, 40 }, episodes.Select(e => e.Id));
+        var releases = await cl.ReleasesAsync(3, 1, null, CancellationToken.None);
+        Assert.Equal(1, releases.Single().SeasonNumber);
+        Assert.Equal("WEBDL-1080p", releases.Single().Quality);
+        await cl.ReleasesAsync(3, 0, 2, CancellationToken.None);
+        Assert.Equal("/api/v3/episode?seriesId=3&seasonNumber=1", paths[1]);
+        Assert.Equal("/api/v3/release?seriesId=3&seasonNumber=1", paths[2]);
+        Assert.Equal("/api/v3/release?seriesId=3&seasonNumber=0&episodeNumber=2", paths[3]);
+        await cl.GrabAsync("son-1", 4, CancellationToken.None);
+        Assert.Contains("\"indexerId\":4", fake.Bodies[^1], StringComparison.Ordinal);
+    }
 }
