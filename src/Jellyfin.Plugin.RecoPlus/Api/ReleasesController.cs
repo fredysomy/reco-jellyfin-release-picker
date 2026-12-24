@@ -162,6 +162,83 @@ public sealed class ReleasesController : RecoControllerBase
         }
     }
 
+    /// <summary>Sonarr series with their seasons.</summary>
+    [HttpGet("Releases/Sonarr/Series")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> SonarrSeries(CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await _releases.Sonarr().SeriesAsync(ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Sonarr episodes of one season (optional episode selection in the picker).</summary>
+    [HttpGet("Releases/Sonarr/Episodes")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> SonarrEpisodes([FromQuery] int seriesId, [FromQuery] int seasonNumber, CancellationToken ct)
+    {
+        if (seriesId <= 0 || seasonNumber < 0)
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            return Ok(await _releases.Sonarr().EpisodesAsync(seriesId, seasonNumber, ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Sonarr interactive search for a season, optionally narrowed to one episode.</summary>
+    [HttpGet("Releases/Sonarr/Releases")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> SonarrReleases([FromQuery] int seriesId, [FromQuery] int seasonNumber, [FromQuery] int? episodeNumber, CancellationToken ct)
+    {
+        if (seriesId <= 0 || seasonNumber < 0 || (episodeNumber is int ep && ep <= 0))
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            return Ok(await _releases.Sonarr(search: true).ReleasesAsync(seriesId, seasonNumber, episodeNumber, ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Grabs a Sonarr release from its search cache.</summary>
+    [HttpPost("Releases/Sonarr/Grab")]
+    [MaxBody(16 * 1024)]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> SonarrGrab([FromBody] GrabBody body, CancellationToken ct)
+    {
+        if (!ValidGrab(body))
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            await _releases.Sonarr().GrabAsync(body.Guid!.Trim(), body.IndexerId, ct).ConfigureAwait(false);
+            return Ok(new { ok = true });
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
     private static bool ValidGrab(GrabBody? body)
         => body is not null && !string.IsNullOrWhiteSpace(body.Guid) && body.Guid.Length <= 2048 && body.IndexerId > 0;
 
