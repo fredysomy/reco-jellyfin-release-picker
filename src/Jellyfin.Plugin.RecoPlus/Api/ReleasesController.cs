@@ -105,6 +105,63 @@ public sealed class ReleasesController : RecoControllerBase
         }
     }
 
+    /// <summary>Radarr movies (missing files first, newest added first).</summary>
+    [HttpGet("Releases/Radarr/Movies")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> RadarrMovies(CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await _releases.Radarr().MoviesAsync(ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Radarr interactive search for one movie.</summary>
+    [HttpGet("Releases/Radarr/Releases")]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> RadarrReleases([FromQuery] int movieId, CancellationToken ct)
+    {
+        if (movieId <= 0)
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            return Ok(await _releases.Radarr(search: true).ReleasesAsync(movieId, ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Grabs a Radarr release from its search cache.</summary>
+    [HttpPost("Releases/Radarr/Grab")]
+    [MaxBody(16 * 1024)]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public async Task<ActionResult> RadarrGrab([FromBody] GrabBody body, CancellationToken ct)
+    {
+        if (!ValidGrab(body))
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            await _releases.Radarr().GrabAsync(body.Guid!.Trim(), body.IndexerId, ct).ConfigureAwait(false);
+            return Ok(new { ok = true });
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
     private static bool ValidGrab(GrabBody? body)
         => body is not null && !string.IsNullOrWhiteSpace(body.Guid) && body.Guid.Length <= 2048 && body.IndexerId > 0;
 
