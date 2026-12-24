@@ -60,6 +60,50 @@ public sealed class ReleasesController : RecoControllerBase
     private string SecretState(string name, string url)
         => L(_secrets.BoundElsewhere(name, url) ? Texts.Pack("set for another address: enter it again") : _secrets.Describe(name));
 
+    /// <summary>Tests Radarr with the values typed on the page (without saving them).</summary>
+    [HttpPost("Releases/Radarr/Test")]
+    [MaxBody(16 * 1024)]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public Task<ActionResult> TestRadarr([FromBody] ArrTestBody body, CancellationToken ct)
+        => TestAsync("Radarr", SecretStore.RadarrApiKey, Plugin.Instance!.Configuration.RadarrUrl, false, body, ct);
+
+    /// <summary>Tests Sonarr with the values typed on the page (without saving them).</summary>
+    [HttpPost("Releases/Sonarr/Test")]
+    [MaxBody(16 * 1024)]
+    [Authorize(Policy = Policies.RequiresElevation)]
+    public Task<ActionResult> TestSonarr([FromBody] ArrTestBody body, CancellationToken ct)
+        => TestAsync("Sonarr", SecretStore.SonarrApiKey, Plugin.Instance!.Configuration.SonarrUrl, true, body, ct);
+
+    private async Task<ActionResult> TestAsync(string service, string secretName, string savedUrl, bool sonarr, ArrTestBody body, CancellationToken ct)
+    {
+        if ((body.Url?.Length ?? 0) > 2048 || (body.ApiKey?.Length ?? 0) > 2048)
+        {
+            return Ok(new { ok = false, message = L("value too long") });
+        }
+
+        var url = string.IsNullOrWhiteSpace(body.Url) ? savedUrl : body.Url.Trim();
+        var key = string.IsNullOrWhiteSpace(body.ApiKey) ? _secrets.GetFor(secretName, url) : body.ApiKey.Trim();
+        if (key is null && _secrets.Get(secretName) is not null)
+        {
+            return Ok(new { ok = false, message = L("new URL: also enter the key (the saved key is only sent to the saved URL)") });
+        }
+
+        if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(key))
+        {
+            return Ok(new { ok = false, message = L("Missing URL or key") });
+        }
+
+        try
+        {
+            ArrClient client = sonarr ? _releases.SonarrFor(url, key) : _releases.RadarrFor(url, key);
+            var version = await client.VersionAsync(ct).ConfigureAwait(false);
+            return Ok(new { ok = true, message = Texts.T("connected to {0} v{1}", Lang, service, version) });
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is ArrException or HttpRequestException or TaskCanceledException)
+        {
+            return Ok(new { ok = false, message = L(ex is ArrException a ? a.Packed : "no response (URL unreachable from the Jellyfin server?)") });
+        }
+    }
 
     private static bool ValidGrab(GrabBody? body)
         => body is not null && !string.IsNullOrWhiteSpace(body.Guid) && body.Guid.Length <= 2048 && body.IndexerId > 0;
