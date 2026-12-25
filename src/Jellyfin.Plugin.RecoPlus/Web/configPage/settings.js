@@ -149,6 +149,9 @@ var F = [
     ['SeerrRate', 'Seerr calls per second', 'int', 'Reco+ calls to Seerr per second during a computation, at most. Too high, Seerr may stop answering users during the computation; lower, the computation takes longer (lists and detail pages stay cached).', 1, 1, 50, 'seerradv', 'c', '8'],
     ['RatingCountry', 'Classification country', 'country', 'Country whose age rating is read for titles outside the library, for parental control, like Jellyfin Enhanced. Empty = Jellyfin\'s metadata country. Unrelated to the accounts\' country (General tab), which is used for release dates.', 0, 0, 0, 'seerradv', 'c', 'Jellyfin\'s metadata country'],
 
+    // ---- Release picker
+    ['RadarrUrl', 'Radarr URL', 'text', 'Address the Jellyfin server uses to reach Radarr, e.g. http://radarr:7878 on a Docker network.', 0, 0, 0, 'radarr', 'c'],
+
     // ---- Extended mode
     ['ExtendedEnabled', 'Enable extended mode', 'bool', 'Also recommends titles missing from the library. The account\'s parental control is respected, with Jellyfin\'s rules (classification of the chosen country, unrated titles and blocked tags according to the account).', 0, 0, 0, 'ext', 'c'],
     ['ExtendedBoldness', 'Discovery boldness', 'slider', 'Cautious: well-known, highly rated titles; bold: more obscure ones and more randomness, always ranked by the account\'s tastes. Sets four expert exploration settings in one move; changing one of them shows “set by hand”.', 5, 0, 100, 'ext', 'c', '50'],
