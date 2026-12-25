@@ -151,6 +151,7 @@ var F = [
 
     // ---- Release picker
     ['RadarrUrl', 'Radarr URL', 'text', 'Address the Jellyfin server uses to reach Radarr, e.g. http://radarr:7878 on a Docker network.', 0, 0, 0, 'radarr', 'c'],
+    ['SonarrUrl', 'Sonarr URL', 'text', 'Address the Jellyfin server uses to reach Sonarr, e.g. http://sonarr:8989 on a Docker network.', 0, 0, 0, 'sonarr', 'c'],
 
     // ---- Extended mode
     ['ExtendedEnabled', 'Enable extended mode', 'bool', 'Also recommends titles missing from the library. The account\'s parental control is respected, with Jellyfin\'s rules (classification of the chosen country, unrated titles and blocked tags according to the account).', 0, 0, 0, 'ext', 'c'],
