@@ -42,3 +42,76 @@ function wireService(name, keyId, urlId, testId, clearId, resultId, clearText) {
         if (confirm(clearText)) { api('POST', 'Secret', { Name: name + 'ApiKey', Value: '' }).then(refreshReleaseStatus); }
     });
 }
+
+function headingFor(svc) {
+    if (svc === 'sonarr') { return t('Pick a series on the left'); }
+    return t('Pick a movie on the left');
+}
+function emptyListText(svc) {
+    if (svc === 'sonarr') { return t('No series in Sonarr.'); }
+    return t('No movies in Radarr.');
+}
+function markActive(btn) {
+    $('#rpRelTitles').querySelectorAll('.rp-rel-titlebtn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+}
+function clearSelection() {
+    current = null;
+    rows = [];
+    searchToken += 1;
+    episodesToken += 1;
+    var rowsEl = $('#rpRelRows');
+    rowsEl.innerHTML = '';
+    $('#rpRelSeriesOpts').classList.add('rp-hidden');
+    $('#rpRelControls').classList.add('rp-hidden');
+    $('#rpRelTable').classList.add('rp-hidden');
+    $('#rpRelFilter').value = '';
+    $('#rpRelUnrelated').checked = false;
+    $('#rpRelHeading').textContent = headingFor(service);
+}
+
+function renderTitles() {
+    var host = $('#rpRelTitles');
+    host.innerHTML = '';
+    var list = titles[service];
+    if (!list) { host.appendChild(el('p', { 'class': 'rp-rel-empty mute' }, t('Loading…'))); return; }
+    if (!list.length) { host.appendChild(el('p', { 'class': 'rp-rel-empty mute' }, emptyListText(service))); return; }
+    list.forEach(function (item) {
+        var btn = el('button', { type: 'button', 'class': 'rp-rel-titlebtn' + (current && current.id === item.id ? ' on' : '') });
+        btn.appendChild(el('span', {}, item.title + (item.year ? ' (' + item.year + ')' : '')));
+        var sub = service === 'sonarr' ? tf('{0} / {1} episodes', item.episodeFileCount || 0, item.episodeCount || 0)
+            : (item.hasFile ? tf('Have: {0}', gb(item.size)) : t('Missing'));
+        btn.appendChild(el('small', {}, sub));
+        btn.addEventListener('click', function () { if (service === 'sonarr') { selectSeries(item, btn); } else { selectMovie(item, btn); } });
+        host.appendChild(btn);
+    });
+}
+
+function loadTitles(force) {
+    var svc = service;
+    if (!force && titles[svc]) { renderTitles(); return; }
+    if (loading[svc]) { return; }
+    loading[svc] = true;
+    say('rpRelStatus', null, t('Loading…'));
+    clearSelection();
+    if (force) { delete titles[svc]; }
+    renderTitles();
+    api('GET', endpoint(svc, svc === 'sonarr' ? 'Series' : 'Movies')).then(function (list) {
+        loading[svc] = false;
+        titles[svc] = Array.isArray(list) ? list : [];
+        if (svc === service) { renderTitles(); say('rpRelStatus', null, ''); }
+    }, function (e) {
+        loading[svc] = false;
+        if (svc === service) { titles[svc] = []; renderTitles(); say('rpRelStatus', false, tf('Loading failed: {0}', errText(e))); }
+    });
+}
+
+function setService(svc) {
+    service = svc;
+    $('#rpRelMovies').classList.toggle('rp-rel-active', svc === 'radarr');
+    $('#rpRelMovies').setAttribute('aria-pressed', String(svc === 'radarr'));
+    $('#rpRelSeries').classList.toggle('rp-rel-active', svc === 'sonarr');
+    $('#rpRelSeries').setAttribute('aria-pressed', String(svc === 'sonarr'));
+    clearSelection();
+    say('rpRelStatus', null, '');
+    loadTitles(false);
+}
