@@ -510,6 +510,45 @@
                         </div>
                         <div class="rp-result" id="rpSonarrTestResult"></div>
                     </div>
+                    <div class="rp-box">
+                        <h3>Release picker</h3>
+                        <p>Pick a movie or a series, search indexers and grab the release you want; Radarr and Sonarr track the download and import it as usual. Rejected releases are flagged before you grab one.</p>
+                        <p class="rp-result mute" id="rpRelStatus" role="status"></p>
+                        <div class="rp-rel">
+                            <div class="rp-rel-side">
+                                <div class="rp-rel-toolbar">
+                                    <button is="emby-button" type="button" class="raised rp-rel-active" id="rpRelMovies" aria-pressed="true"><span>Movies</span></button>
+                                    <button is="emby-button" type="button" class="raised" id="rpRelSeries" aria-pressed="false"><span>Series</span></button>
+                                    <button is="emby-button" type="button" class="raised" id="rpRelRefresh"><span>Refresh</span></button>
+                                </div>
+                                <div class="rp-rel-list" id="rpRelTitles"></div>
+                            </div>
+                            <div class="rp-rel-main">
+                                <h4 class="rp-h4" id="rpRelHeading">Pick a movie on the left</h4>
+                                <div class="rp-row rp-hidden" id="rpRelSeriesOpts">
+                                    <div class="selectContainer selectContainer-inline"><label class="selectLabel" for="rpRelSeason">Season</label><select is="emby-select" id="rpRelSeason"></select></div>
+                                    <div class="selectContainer selectContainer-inline"><label class="selectLabel" for="rpRelEpisode">Episode</label><select is="emby-select" id="rpRelEpisode"></select></div>
+                                    <button is="emby-button" type="button" class="raised" id="rpRelSearch"><span>Search</span></button>
+                                </div>
+                                <div class="rp-rel-controls rp-hidden" id="rpRelControls">
+                                    <input type="search" id="rpRelFilter" placeholder="Filter releases (title, quality, indexer…)" aria-label="Filter releases (title, quality, indexer…)">
+                                    <label class="checkboxContainer"><input type="checkbox" is="emby-checkbox" id="rpRelUnrelated"><span>show unrelated titles</span></label>
+                                </div>
+                                <table class="rp-table rp-rel-table rp-hidden" id="rpRelTable">
+                                    <thead><tr>
+                                        <th><button type="button" data-k="title">Release</button></th>
+                                        <th><button type="button" data-k="quality">Quality</button></th>
+                                        <th><button type="button" data-k="size">Size</button></th>
+                                        <th><button type="button" data-k="seeders">Seeders</button></th>
+                                        <th><button type="button" data-k="ageDays">Age</button></th>
+                                        <th><button type="button" data-k="indexer">Indexer</button></th>
+                                        <th></th>
+                                    </tr></thead>
+                                    <tbody id="rpRelRows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="rp-save" id="rpSaveBar">
