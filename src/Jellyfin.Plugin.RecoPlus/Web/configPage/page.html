@@ -476,6 +476,42 @@
                     </div>
                 </div>
 
+                <!-- RELEASES -->
+                <div class="rp-pane" data-pane="releases">
+                    <div class="rp-box">
+                        <h3>Radarr connection</h3>
+                        <p>Optional: without Radarr (or if it can't be reached), series still work. The API key is stored separately (file with 600 permissions), never returned by the API, and bound to this URL.</p>
+                        <div class="rp-grid" data-fields="radarr"></div>
+                        <div class="rp-field">
+                            <div class="inputContainer">
+                                <label class="inputLabel" for="rpRadarrKey">Radarr API key — <span id="rpRadarrKeyState" class="mute">…</span></label>
+                                <input is="emby-input" type="password" id="rpRadarrKey" autocomplete="new-password" placeholder="leave empty to keep the saved key">
+                            </div>
+                        </div>
+                        <div class="rp-row">
+                            <button is="emby-button" type="button" class="raised" id="rpRadarrTest"><span>Test</span></button>
+                            <button is="emby-button" type="button" class="raised" id="rpRadarrKeyClear"><span>Clear the saved key</span></button>
+                        </div>
+                        <div class="rp-result" id="rpRadarrTestResult"></div>
+                    </div>
+                    <div class="rp-box">
+                        <h3>Sonarr connection</h3>
+                        <p>Optional: without Sonarr (or if it can't be reached), movies still work. The API key is stored separately (file with 600 permissions), never returned by the API, and bound to this URL.</p>
+                        <div class="rp-grid" data-fields="sonarr"></div>
+                        <div class="rp-field">
+                            <div class="inputContainer">
+                                <label class="inputLabel" for="rpSonarrKey">Sonarr API key — <span id="rpSonarrKeyState" class="mute">…</span></label>
+                                <input is="emby-input" type="password" id="rpSonarrKey" autocomplete="new-password" placeholder="leave empty to keep the saved key">
+                            </div>
+                        </div>
+                        <div class="rp-row">
+                            <button is="emby-button" type="button" class="raised" id="rpSonarrTest"><span>Test</span></button>
+                            <button is="emby-button" type="button" class="raised" id="rpSonarrKeyClear"><span>Clear the saved key</span></button>
+                        </div>
+                        <div class="rp-result" id="rpSonarrTestResult"></div>
+                    </div>
+                </div>
+
                 <div class="rp-save" id="rpSaveBar">
                     <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
                     <div class="rp-saved rp-hidden" id="rpSaved"><span>Settings saved. They apply to each account at its next computation.</span>
