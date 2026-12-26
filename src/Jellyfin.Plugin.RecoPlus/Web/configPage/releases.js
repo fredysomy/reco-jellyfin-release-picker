@@ -245,3 +245,42 @@ function compareValues(a, b) {
     y = String(y).toLowerCase();
     return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
 }
+
+function releaseRow(release) {
+    var tr = el('tr', release.rejections && release.rejections.length ? { 'class': 'rp-rel-rejected' } : {});
+    var titleTd = el('td', { 'class': 'rp-rel-titlecell' }, release.title);
+    if (release.languages && release.languages.length) { titleTd.appendChild(el('div', { 'class': 'mute' }, release.languages.join(', '))); }
+    (release.rejections || []).forEach(function (x) { titleTd.appendChild(el('div', { 'class': 'rp-rel-why' }, '⚠ ' + x)); });
+    tr.appendChild(titleTd);
+    tr.appendChild(el('td', {}, release.quality || ''));
+    tr.appendChild(el('td', { 'class': 'rp-rel-num' }, gb(release.size)));
+    var peers = release.protocol === 'torrent'
+        ? tf('{0} / {1}', release.seeders === null || release.seeders === undefined ? '?' : release.seeders,
+            release.leechers === null || release.leechers === undefined ? '?' : release.leechers)
+        : t('usenet');
+    tr.appendChild(el('td', { 'class': 'rp-rel-num' }, peers));
+    var age = release.ageDays === null || release.ageDays === undefined ? '' : tf('{0} d', fixed(release.ageDays, Number.isInteger(release.ageDays) ? 0 : 1));
+    tr.appendChild(el('td', { 'class': 'rp-rel-num' }, age));
+    tr.appendChild(el('td', {}, release.indexer || ''));
+    var grab = el('button', { type: 'button', 'class': 'raised emby-button rp-rel-grab' }, t('Grab'));
+    grab.addEventListener('click', function () { doGrab(release, grab); });
+    var action = el('td');
+    action.appendChild(grab);
+    tr.appendChild(action);
+    return tr;
+}
+
+function renderReleases() {
+    var words = String($('#rpRelFilter').value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var showRejected = $('#rpRelUnrelated').checked;
+    var shown = rows.filter(function (r) {
+        if (!showRejected && (r.rejections || []).some(function (x) { return /^Unknown (Movie|Series)/.test(x); })) { return false; }
+        if (!words.length) { return true; }
+        var hay = [r.title, r.quality, r.indexer].concat(r.languages || []).join(' ').toLowerCase();
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }).sort(compareValues);
+    var host = $('#rpRelRows');
+    host.innerHTML = '';
+    shown.forEach(function (r) { host.appendChild(releaseRow(r)); });
+    updateHeaders();
+}
