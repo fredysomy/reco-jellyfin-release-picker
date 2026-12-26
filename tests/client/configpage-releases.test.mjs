@@ -81,4 +81,47 @@ await test('releases tab: before Preview, Save bar shown, lists loaded lazily on
     assert.equal(calls.filter((u) => u.startsWith('/RecoPlus/Releases/Radarr/Movies')).length, 2);
 });
 
+await test('connection fields: URLs round-trip, keys saved bound to their own URL and never prefilled, status refreshed', async () => {
+    const secretPosts = [];
+    const states = { Radarr: 'not set', Sonarr: 'not set' };
+    const { d, saved, calls } = await open(baseCfg, {
+        ...EN,
+        '/RecoPlus/Releases/Status': () => ({
+            radarr: { url: 'http://radarr:7878', apiKey: states.Radarr },
+            sonarr: { url: 'http://sonarr:8989', apiKey: states.Sonarr },
+        }),
+        '/RecoPlus/Secret': (o) => {
+            const b = bodyOf(o);
+            secretPosts.push(b);
+            const svc = b.Name.replace(/ApiKey$/, '');
+            if (svc === 'Radarr' || svc === 'Sonarr') { states[svc] = b.Value ? 'set (…' + b.Value.slice(-4) + ')' : 'not set'; }
+            return { state: 'set' };
+        },
+    });
+    await wait(30);
+    assert.equal(d.getElementById('rp_c_RadarrUrl').value, 'http://radarr:7878');
+    assert.equal(d.getElementById('rp_c_SonarrUrl').value, 'http://sonarr:8989');
+    assert.equal(d.getElementById('rpRadarrKey').value, '', 'no saved key in the field');
+    assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'not set');
+    assert.equal(d.getElementById('rpSonarrKeyState').textContent, 'not set');
+    d.getElementById('rp_c_RadarrUrl').value = 'http://radarr.internal:7878';
+    d.getElementById('rp_c_SonarrUrl').value = 'http://sonarr.internal:8989';
+    d.getElementById('rpRadarrKey').value = 'radarr-secret-9876';
+    d.getElementById('rpSonarrKey').value = 'sonarr-secret-4321';
+    await submit(d);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].RadarrUrl, 'http://radarr.internal:7878');
+    assert.equal(saved[0].SonarrUrl, 'http://sonarr.internal:8989');
+    assert.deepEqual(secretPosts, [
+        { Name: 'RadarrApiKey', Value: 'radarr-secret-9876', For: 'http://radarr.internal:7878' },
+        { Name: 'SonarrApiKey', Value: 'sonarr-secret-4321', For: 'http://sonarr.internal:8989' },
+    ]);
+    assert.equal(d.getElementById('rpRadarrKey').value, '', 'cleared after save');
+    assert.equal(d.getElementById('rpSonarrKey').value, '', 'cleared after save');
+    assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'set (…9876)');
+    assert.equal(d.getElementById('rpSonarrKeyState').textContent, 'set (…4321)');
+    const statusCall = calls.filter((u) => u.startsWith('/RecoPlus/Releases/Status')).length;
+    assert.ok(statusCall >= 2, 'state refreshed after save');
+});
+
 finish();
