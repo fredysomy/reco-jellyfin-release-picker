@@ -115,3 +115,34 @@ function setService(svc) {
     say('rpRelStatus', null, '');
     loadTitles(false);
 }
+
+function showResults(item) {
+    var text = tf('{0} releases. Click a column to sort.', rows.length);
+    if (item.hasFile && item.file) { text += ' ' + tf('Current file: {0} ({1}).', item.file, gb(item.size)); }
+    say('rpRelStatus', null, text);
+    $('#rpRelControls').classList.remove('rp-hidden');
+    $('#rpRelTable').classList.remove('rp-hidden');
+    renderReleases();
+}
+
+function selectMovie(movie, btn) {
+    current = movie;
+    markActive(btn);
+    $('#rpRelHeading').textContent = movie.title + (movie.year ? ' (' + movie.year + ')' : '');
+    $('#rpRelSeriesOpts').classList.add('rp-hidden');
+    $('#rpRelControls').classList.add('rp-hidden');
+    $('#rpRelTable').classList.add('rp-hidden');
+    $('#rpRelRows').innerHTML = '';
+    var token = ++searchToken;
+    var saved = movie;
+    say('rpRelStatus', null, saved.hasFile && saved.file
+        ? tf('Current file: {0} ({1}). Searching indexers…', saved.file, gb(saved.size))
+        : t('Searching indexers… (can take up to a minute)'));
+    api('GET', endpoint('radarr', 'Releases?movieId=' + encodeURIComponent(saved.id))).then(function (list) {
+        if (token !== searchToken || current !== saved) { return; }
+        rows = Array.isArray(list) ? list : [];
+        showResults(saved);
+    }, function (e) {
+        if (token === searchToken && current === saved) { say('rpRelStatus', false, tf('Search failed: {0}', errText(e))); }
+    });
+}
