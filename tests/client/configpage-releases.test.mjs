@@ -124,4 +124,69 @@ await test('connection fields: URLs round-trip, keys saved bound to their own UR
     assert.ok(statusCall >= 2, 'state refreshed after save');
 });
 
+await test('connection test: sends the typed URL and key, shows the server answer or the failure; clear asks then refreshes', async () => {
+    const posts = [];
+    let statusCalls = 0;
+    let state = 'set (…1234)';
+    const asked = [];
+    const { d, w, calls } = await open(baseCfg, {
+        ...EN,
+        '/RecoPlus/Releases/Status': () => { statusCalls++; return { radarr: { url: baseCfg.RadarrUrl, apiKey: state }, sonarr: { url: baseCfg.SonarrUrl, apiKey: 'not set' } }; },
+        '/RecoPlus/Releases/Radarr/Test': (o) => {
+            posts.push({ path: 'radarr', body: bodyOf(o) });
+            return { ok: true, message: 'connected to Radarr v5.14.1' };
+        },
+        '/RecoPlus/Releases/Sonarr/Test': (o) => {
+            posts.push({ path: 'sonarr', body: bodyOf(o) });
+            return { ok: false, message: 'Sonarr answered 401 on api/v3/system/status' };
+        },
+        '/RecoPlus/Secret': (o) => {
+            const b = bodyOf(o);
+            posts.push({ path: 'secret', body: b });
+            if (b.Name === 'RadarrApiKey' && b.Value === '') { state = 'not set'; }
+            return { state: 'set' };
+        },
+    });
+    await wait(30);
+    assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'set (…1234)');
+    d.getElementById('rp_c_RadarrUrl').value = 'http://typed-radarr:7878';
+    d.getElementById('rpRadarrKey').value = 'typed-key';
+    d.getElementById('rpRadarrTest').click();
+    await wait(30);
+    assert.deepEqual(posts[0], { path: 'radarr', body: { Url: 'http://typed-radarr:7878', ApiKey: 'typed-key' } });
+    const okResult = d.getElementById('rpRadarrTestResult');
+    assert.match(okResult.className, /\bok\b/);
+    assert.equal(okResult.textContent, '✔ connected to Radarr v5.14.1 — remember to Save.');
+    d.getElementById('rp_c_SonarrUrl').value = 'http://typed-sonarr:8989';
+    d.getElementById('rpSonarrKey').value = 'bad-key';
+    d.getElementById('rpSonarrTest').click();
+    await wait(30);
+    assert.deepEqual(posts[1], { path: 'sonarr', body: { Url: 'http://typed-sonarr:8989', ApiKey: 'bad-key' } });
+    const koResult = d.getElementById('rpSonarrTestResult');
+    assert.match(koResult.className, /\bko\b/);
+    assert.equal(koResult.textContent, '✖ Sonarr answered 401 on api/v3/system/status');
+    // clearing asks first; refused, nothing is sent; accepted, the key is erased and the state asked again
+    w.confirm = (m) => { asked.push(m); return false; };
+    d.getElementById('rpRadarrKeyClear').click();
+    await wait(20);
+    assert.equal(asked.at(-1), 'Clear the saved Radarr key?');
+    assert.ok(!posts.some((p) => p.path === 'secret'));
+    const before = statusCalls;
+    w.confirm = () => true;
+    d.getElementById('rpRadarrKeyClear').click();
+    await wait(30);
+    const cleared = posts.find((p) => p.path === 'secret');
+    assert.deepEqual(cleared.body, { Name: 'RadarrApiKey', Value: '' });
+    assert.ok(statusCalls > before, 'status asked again after clearing');
+    assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'not set');
+    // a network failure of the test call is reported in the result area
+    const { d: d2, w: w2 } = await open(baseCfg, { ...EN, ...releaseRoutes({ '/RecoPlus/Releases/Radarr/Test': () => Promise.reject(new Error('down')) }) });
+    await wait(30);
+    d2.getElementById('rpRadarrTest').click();
+    await wait(30);
+    assert.equal(d2.getElementById('rpRadarrTestResult').textContent, '✖ call failed');
+    assert.match(d2.getElementById('rpRadarrTestResult').className, /\bko\b/);
+    void w2; void calls;
+});
+
 finish();
