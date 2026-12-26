@@ -219,3 +219,29 @@ function searchSeries() {
         if (token === searchToken && current === series) { say('rpRelStatus', false, tf('Search failed: {0}', errText(e))); }
     });
 }
+
+function sortBy(key) {
+    sortDir = sortKey === key ? -sortDir : (key === 'title' || key === 'indexer' ? 1 : -1);
+    sortKey = key;
+    renderReleases();
+}
+
+function updateHeaders() {
+    page.querySelectorAll('#rpRelTable th button[data-k]').forEach(function (b) {
+        if (!b.__label) { b.__label = b.textContent; }
+        var on = sortKey === b.getAttribute('data-k');
+        b.textContent = b.__label + (on ? (sortDir > 0 ? ' ▲' : ' ▼') : '');
+        var th = b.closest('th');
+        if (th) { th.setAttribute('aria-sort', on ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'); }
+    });
+}
+
+function compareValues(a, b) {
+    var x = a[sortKey], y = b[sortKey];
+    if (x === null || x === undefined) { x = -1; }
+    if (y === null || y === undefined) { y = -1; }
+    if (typeof x === 'number' && typeof y === 'number') { return (x - y) * sortDir; }
+    x = String(x).toLowerCase();
+    y = String(y).toLowerCase();
+    return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
+}
