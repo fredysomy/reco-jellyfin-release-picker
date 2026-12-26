@@ -146,3 +146,76 @@ function selectMovie(movie, btn) {
         if (token === searchToken && current === saved) { say('rpRelStatus', false, tf('Search failed: {0}', errText(e))); }
     });
 }
+
+function loadEpisodes(series, seasonNumber) {
+    var token = ++episodesToken;
+    var sel = $('#rpRelEpisode');
+    sel.innerHTML = '';
+    sel.appendChild(el('option', { value: '' }, t('Whole season')));
+    api('GET', endpoint('sonarr', 'Episodes?seriesId=' + encodeURIComponent(series.id) + '&seasonNumber=' + encodeURIComponent(seasonNumber))).then(function (list) {
+        if (token !== episodesToken || current !== series) { return; }
+        (Array.isArray(list) ? list : []).forEach(function (ep) {
+            var label = ep.title ? tf('Episode {0}: {1}', ep.episodeNumber, ep.title) : tf('Episode {0}', ep.episodeNumber);
+            sel.appendChild(el('option', { value: String(ep.episodeNumber) }, label));
+        });
+    }, function () {
+        if (token === episodesToken && current === series) { say('rpRelStatus', false, t('call failed')); }
+    });
+}
+
+function selectSeries(series, btn) {
+    current = series;
+    markActive(btn);
+    $('#rpRelHeading').textContent = series.title + (series.year ? ' (' + series.year + ')' : '');
+    $('#rpRelSeriesOpts').classList.remove('rp-hidden');
+    $('#rpRelControls').classList.add('rp-hidden');
+    $('#rpRelTable').classList.add('rp-hidden');
+    $('#rpRelRows').innerHTML = '';
+    rows = [];
+    searchToken += 1;
+    var sel = $('#rpRelSeason');
+    sel.innerHTML = '';
+    var seasons = Array.isArray(series.seasons) && series.seasons.length ? series.seasons : [{ seasonNumber: 1 }];
+    seasons.forEach(function (se) {
+        var label = se.seasonNumber === 0 ? t('Specials') : tf('Season {0}', se.seasonNumber);
+        sel.appendChild(el('option', { value: String(se.seasonNumber) }, label));
+    });
+    var preferred = seasons.filter(function (x) { return x.seasonNumber > 0; })[0] || seasons[0];
+    sel.value = String(preferred.seasonNumber);
+    say('rpRelStatus', null, '');
+    loadEpisodes(series, preferred.seasonNumber);
+}
+
+function seasonChanged() {
+    if (!current || service !== 'sonarr') { return; }
+    var number = parseInt($('#rpRelSeason').value, 10);
+    if (isNaN(number)) { return; }
+    rows = [];
+    searchToken += 1;
+    $('#rpRelControls').classList.add('rp-hidden');
+    $('#rpRelTable').classList.add('rp-hidden');
+    $('#rpRelRows').innerHTML = '';
+    say('rpRelStatus', null, '');
+    loadEpisodes(current, number);
+}
+
+function searchSeries() {
+    if (!current || service !== 'sonarr') { return; }
+    var series = current;
+    var number = parseInt($('#rpRelSeason').value, 10);
+    if (isNaN(number)) { return; }
+    var ep = $('#rpRelEpisode').value;
+    var token = ++searchToken;
+    $('#rpRelControls').classList.add('rp-hidden');
+    $('#rpRelTable').classList.add('rp-hidden');
+    $('#rpRelRows').innerHTML = '';
+    say('rpRelStatus', null, t('Searching indexers… (can take up to a minute)'));
+    var path = 'Releases?seriesId=' + encodeURIComponent(series.id) + '&seasonNumber=' + encodeURIComponent(number) + (ep ? '&episodeNumber=' + encodeURIComponent(ep) : '');
+    api('GET', endpoint('sonarr', path)).then(function (list) {
+        if (token !== searchToken || current !== series) { return; }
+        rows = Array.isArray(list) ? list : [];
+        showResults(series);
+    }, function (e) {
+        if (token === searchToken && current === series) { say('rpRelStatus', false, tf('Search failed: {0}', errText(e))); }
+    });
+}
