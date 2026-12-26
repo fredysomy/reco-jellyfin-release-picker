@@ -284,3 +284,43 @@ function renderReleases() {
     shown.forEach(function (r) { host.appendChild(releaseRow(r)); });
     updateHeaders();
 }
+
+function doGrab(release, btn) {
+    var svc = service;
+    var name = serviceName(svc);
+    var msg = tf('Grab this release through {0}?', name) + '\n\n' + release.title + '\n' + gb(release.size);
+    if (release.rejections && release.rejections.length) {
+        msg += '\n\n' + tf('{0} rejected this release:', name) + '\n- ' + release.rejections.join('\n- ') + '\n\n' + t('Grab anyway?');
+    }
+    if (!confirm(msg)) { return; }
+    btn.disabled = true;
+    btn.textContent = t('Sending…');
+    api('POST', endpoint(svc, 'Grab'), { Guid: release.guid, IndexerId: release.indexerId }).then(function () {
+        btn.textContent = t('Sent ✓');
+    }, function (e) {
+        btn.disabled = false;
+        btn.textContent = t('Grab');
+        say('rpRelStatus', false, tf('{0} refused: {1}', name, errText(e)));
+    });
+}
+
+function wireReleases() {
+    if (wired) { return; }
+    wired = true;
+    $('#rpRelMovies').addEventListener('click', function () { setService('radarr'); });
+    $('#rpRelSeries').addEventListener('click', function () { setService('sonarr'); });
+    $('#rpRelRefresh').addEventListener('click', function () { loadTitles(true); });
+    $('#rpRelSeason').addEventListener('change', seasonChanged);
+    $('#rpRelSearch').addEventListener('click', searchSeries);
+    $('#rpRelFilter').addEventListener('input', renderReleases);
+    $('#rpRelFilter').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); } });
+    $('#rpRelUnrelated').addEventListener('change', renderReleases);
+    page.querySelectorAll('#rpRelTable th button[data-k]').forEach(function (b) {
+        b.addEventListener('click', function () { sortBy(b.getAttribute('data-k')); });
+    });
+    wireService('Radarr', 'rpRadarrKey', 'rp_c_RadarrUrl', 'rpRadarrTest', 'rpRadarrKeyClear', 'rpRadarrTestResult', t('Clear the saved Radarr key?'));
+    wireService('Sonarr', 'rpSonarrKey', 'rp_c_SonarrUrl', 'rpSonarrTest', 'rpSonarrKeyClear', 'rpSonarrTestResult', t('Clear the saved Sonarr key?'));
+    page.querySelector('.rp-tab[data-tab="releases"]').addEventListener('click', function () { loadTitles(false); });
+}
+
+export { refreshReleaseStatus, wireReleases };
