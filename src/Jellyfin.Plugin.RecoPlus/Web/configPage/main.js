@@ -5,6 +5,7 @@ import { loadLanguage, t, tf, translateDom } from './i18n.js';
 import { logPoll, logRefilter, logs } from './log.js';
 import { devStored, levelStored, setDev, setExp, setLevel } from './modes.js';
 import { renderCards } from './preview.js';
+import { refreshReleaseStatus, wireReleases } from './releases.js';
 import { BULK, bulkMode } from './section-bulk.js';
 import { renderSections, secAdd, secReset } from './section-cards.js';
 import { SAVED_KIND, SECS, loadBlank, loadFacets, loadPresets } from './sections.js';
@@ -34,7 +35,7 @@ function say(id, ok, text) { var e = $('#' + id); e.className = 'rp-result ' + (
 function openTab(b) {
     page.querySelectorAll('.rp-tab').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
     page.querySelectorAll('.rp-pane').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === b.getAttribute('data-tab')); });
-    var formTab = ['general', 'accueil', 'moteur', 'seerr', 'etendu', 'notif'].indexOf(b.getAttribute('data-tab')) >= 0;
+    var formTab = ['general', 'accueil', 'moteur', 'seerr', 'etendu', 'notif', 'releases'].indexOf(b.getAttribute('data-tab')) >= 0;
     $('#rpSaveBar').style.display = formTab ? '' : 'none';
 }
 page.querySelectorAll('.rp-tab').forEach(function (b) {
@@ -233,7 +234,7 @@ function wire() {
 }
 
 // startup: the language first (the texts built depend on it), then the page; pageshow waits
-var ready = Promise.all([loadLanguage(), loadUi()]).then(function () { translateDom(page); build(); tagExp(page); wire(); }, function (e) {
+var ready = Promise.all([loadLanguage(), loadUi()]).then(function () { translateDom(page); build(); tagExp(page); wire(); wireReleases(); }, function (e) {
     // shared components unreadable (server unreachable) or of another version (a cache that kept them across an update,
     // a server still running the previous one): said, rather than a half-built page (ui.js, hence el, may be the part missing)
     var form = page.querySelector('#rpForm');
