@@ -27,6 +27,7 @@ function load() {
     loadPresets();
     loadBlank();
     refresh();
+    refreshReleaseStatus();
 }
 function say(id, ok, text) { var e = $('#' + id); e.className = 'rp-result ' + (ok === null ? 'mute' : (ok ? 'ok' : 'ko')); e.textContent = text; }
 
@@ -112,11 +113,11 @@ function wire() {
     $('#rpForm').addEventListener('submit', function (ev) {
         ev.preventDefault();
         Dashboard.showLoadingMsg();
-        var secrets = [['SeerrApiKey', '#rpSeerrKey'], ['WebhookUrl', '#rpHookUrl'], ['WebhookToken', '#rpHookToken']]
+        var secrets = [['SeerrApiKey', '#rpSeerrKey'], ['WebhookUrl', '#rpHookUrl'], ['WebhookToken', '#rpHookToken'], ['RadarrApiKey', '#rpRadarrKey'], ['SonarrApiKey', '#rpSonarrKey']]
             .filter(function (p) { return $(p[1]).value; });
         var chain = Promise.resolve();
-        // the Seerr key and the webhook token are bound to the address typed with them (never sent to another one)
-        var forUrl = { SeerrApiKey: '#rp_c_SeerrUrl', WebhookToken: '#rpHookUrl' };
+        // the Seerr, Radarr and Sonarr keys and the webhook token are bound to the address typed with them (never sent to another one)
+        var forUrl = { SeerrApiKey: '#rp_c_SeerrUrl', WebhookToken: '#rpHookUrl', RadarrApiKey: '#rp_c_RadarrUrl', SonarrApiKey: '#rp_c_SonarrUrl' };
         secrets.forEach(function (p) { chain = chain.then(function () { return api('POST', 'Secret', { Name: p[0], Value: $(p[1]).value, For: forUrl[p[0]] ? $(forUrl[p[0]]).value : '' }); }); });
         chain.then(function () { return ApiClient.getPluginConfiguration(pluginId); })
             .then(function (cfg) { langBefore = cfg.Language || 'System'; read(cfg); setLastCfg(cfg); return ApiClient.updatePluginConfiguration(pluginId, cfg); })
@@ -127,7 +128,7 @@ function wire() {
                 $('#rpSaved').classList.remove('rp-hidden');   // the logical next step: recompute and see the effect
                 SECS.forEach(function (c) { SAVED_KIND[c.Id] = c.Kind; });
                 renderSections();
-                refresh();
+                refresh(); refreshReleaseStatus();
             })
             .catch(function () { Dashboard.hideLoadingMsg(); Dashboard.alert(t('Could not save.')); });
         return false;
