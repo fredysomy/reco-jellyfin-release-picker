@@ -189,4 +189,41 @@ await test('connection test: sends the typed URL and key, shows the server answe
     void w2; void calls;
 });
 
+await test('movies: selecting a movie runs the interactive search, rejections are flagged, unrelated titles hidden until asked', async () => {
+    const searched = [];
+    const { d } = await openMovies({
+        '/RecoPlus/Releases/Radarr/Releases': (o) => { searched.push(query(o).get('movieId')); return RELEASES; },
+    });
+    assert.equal(searched.length, 0, 'no search before a movie is picked');
+    d.querySelectorAll('.rp-rel-titlebtn')[0].click();
+    await wait(30);
+    assert.deepEqual(searched, ['1']);
+    assert.equal(d.getElementById('rpRelHeading').textContent, 'Dune (2021)');
+    assert.match(d.getElementById('rpRelStatus').textContent, /^4 releases\. Click a column to sort\.$/);
+    assert.ok(!d.getElementById('rpRelControls').classList.contains('rp-hidden'));
+    assert.ok(!d.getElementById('rpRelTable').classList.contains('rp-hidden'));
+    // default order: seeders descending; « Unknown Movie » hidden unless « show unrelated titles » is ticked
+    assert.deepEqual(rowTitles(d), ['Dune.2021.1080p.REMUX', 'Dune.2021.2160p.WEB-DL', 'Dune.2021.720p.HDTV']);
+    const rejected = rowsOf(d)[0];
+    assert.ok(rejected.classList.contains('rp-rel-rejected'));
+    assert.match(rejected.textContent, /⚠ Not an upgrade/);
+    const web = rowsOf(d)[1].querySelectorAll('td');
+    assert.deepEqual([...web].map((x) => x.textContent), ['Dune.2021.2160p.WEB-DLEnglish', 'WEB-DL 2160p', '8.00 GB', '20 / 4', '3 d', 'IndexerA', 'Grab']);
+    const usenet = rowsOf(d)[0].querySelectorAll('td');
+    assert.equal(usenet[3].textContent, 'usenet');
+    assert.equal(usenet[4].textContent, '');
+    // the unrelated title comes back with its warning when asked
+    const box = d.getElementById('rpRelUnrelated');
+    box.checked = true;
+    fire(d, box, 'change');
+    assert.deepEqual(rowTitles(d), ['Dune.2021.1080p.REMUX', 'Dune.2021.1080p.BluRay', 'Dune.2021.2160p.WEB-DL', 'Dune.2021.720p.HDTV']);
+    assert.match(rowsOf(d)[1].textContent, /French/);
+    assert.match(rowsOf(d)[1].textContent, /⚠ Unknown Movie/);
+    // a movie that has a file says so in the status line
+    d.querySelectorAll('.rp-rel-titlebtn')[1].click();
+    await wait(30);
+    assert.deepEqual(searched, ['1', '2']);
+    assert.match(d.getElementById('rpRelStatus').textContent, /Current file: Arrival\.2016\.mkv \(5\.00 GB\)\./);
+});
+
 finish();
