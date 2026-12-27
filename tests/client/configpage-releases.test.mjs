@@ -317,4 +317,74 @@ await test('grab: confirmation carries the rejection warnings, cancels without a
     assert.match(d.getElementById('rpRelStatus').className, /\bko\b/);
 });
 
+await test('series: episodes of the first real season loaded, whole season or one episode searched, season change resets the results', async () => {
+    const requests = [];
+    const { d } = await open(baseCfg, {
+        ...EN,
+        ...releaseRoutes({
+            '/RecoPlus/Releases/Sonarr/Episodes': (o) => { requests.push(o.url); return EPISODES[query(o).get('seasonNumber')] || []; },
+            '/RecoPlus/Releases/Sonarr/Releases': (o) => { requests.push(o.url); return RELEASES; },
+        }),
+    });
+    await wait(30);
+    d.querySelector('.rp-tab[data-tab="releases"]').click();
+    await wait(30);
+    d.getElementById('rpRelSeries').click();
+    await wait(30);
+    assert.equal(d.getElementById('rpRelSeries').getAttribute('aria-pressed'), 'true');
+    assert.equal(d.getElementById('rpRelMovies').getAttribute('aria-pressed'), 'false');
+    assert.equal(d.querySelector('.rp-rel-titlebtn').textContent, 'Severance (2022)10 / 18 episodes');
+    assert.equal(d.getElementById('rpRelHeading').textContent, 'Pick a series on the left');
+    d.querySelector('.rp-rel-titlebtn').click();
+    await wait(30);
+    assert.equal(d.getElementById('rpRelHeading').textContent, 'Severance (2022)');
+    assert.ok(!d.getElementById('rpRelSeriesOpts').classList.contains('rp-hidden'));
+    assert.deepEqual([...d.getElementById('rpRelSeason').options].map((o) => o.textContent), ['Specials', 'Season 1', 'Season 2']);
+    assert.equal(d.getElementById('rpRelSeason').value, '1', 'specials skipped when a real season exists');
+    assert.match(requests[0], /seriesId=10/);
+    assert.match(requests[0], /seasonNumber=1/);
+    assert.match(requests[0], /&lang=en/);
+    const episode = d.getElementById('rpRelEpisode');
+    assert.deepEqual([...episode.options].map((o) => o.textContent), ['Whole season', 'Episode 1: Good News About Hell', 'Episode 2: Half Loop']);
+    assert.equal(episode.value, '', 'whole season by default');
+    // whole season search
+    d.getElementById('rpRelSearch').click();
+    await wait(30);
+    const whole = requests.at(-1);
+    assert.match(whole, /\/RecoPlus\/Releases\/Sonarr\/Releases\?/);
+    assert.match(whole, /seriesId=10/);
+    assert.match(whole, /seasonNumber=1/);
+    assert.ok(!/episodeNumber=/.test(whole), 'no episode chosen: whole season');
+    assert.equal(rowsOf(d).length, 3, 'same unrelated filter applies to series');
+    assert.ok(!d.getElementById('rpRelTable').classList.contains('rp-hidden'));
+    // one episode
+    episode.value = '2';
+    d.getElementById('rpRelSearch').click();
+    await wait(30);
+    const one = requests.at(-1);
+    assert.match(one, /episodeNumber=2/);
+    assert.match(one, /seasonNumber=1/);
+    // changing season reloads its episodes and hides the previous results
+    const season = d.getElementById('rpRelSeason');
+    season.value = '2';
+    fire(d, season, 'change');
+    await wait(30);
+    const reload = requests.filter((u) => /Sonarr\/Episodes/.test(u)).at(-1);
+    assert.match(reload, /seriesId=10/);
+    assert.match(reload, /seasonNumber=2/);
+    assert.deepEqual([...episode.options].map((o) => o.textContent), ['Whole season', 'Episode 1: Hello, Ms. Cobel']);
+    assert.ok(d.getElementById('rpRelTable').classList.contains('rp-hidden'));
+    assert.ok(d.getElementById('rpRelControls').classList.contains('rp-hidden'));
+    assert.equal(rowsOf(d).length, 0);
+    assert.equal(d.getElementById('rpRelStatus').textContent, '');
+    // Refresh reloads the list and clears the selection
+    await wait(20);
+    const before = requests.length;
+    d.getElementById('rpRelRefresh').click();
+    await wait(30);
+    assert.equal(requests.length, before, 'series list is not an episodes/releases call');
+    assert.equal(d.getElementById('rpRelHeading').textContent, 'Pick a series on the left');
+    assert.ok(d.getElementById('rpRelSeriesOpts').classList.contains('rp-hidden'));
+});
+
 finish();
