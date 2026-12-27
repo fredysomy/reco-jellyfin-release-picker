@@ -272,4 +272,49 @@ await test('releases table: text filters, Enter in the filter does not submit, h
     assert.equal(rowTitles(d).at(-1), 'Dune.2021.1080p.REMUX', 'unknown age last');
 });
 
+await test('grab: confirmation carries the rejection warnings, cancels without a call, sends guid and indexer, reports failure', async () => {
+    const grabs = [];
+    const asked = [];
+    const { d, w } = await openMovies({
+        '/RecoPlus/Releases/Radarr/Grab': (o) => {
+            const b = bodyOf(o);
+            grabs.push(b);
+            if (b.Guid === 'rel-1') { return Promise.reject(new Error('no response')); }
+            return { ok: true };
+        },
+    });
+    d.querySelectorAll('.rp-rel-titlebtn')[0].click();
+    await wait(30);
+    const answers = [false, true];
+    w.confirm = (m) => { asked.push(m); return answers.shift(); };
+    // reject a release with a rejection warning: the warning is repeated in the prompt, refusal sends nothing
+    const remux = rowsOf(d)[0];
+    const remuxBtn = remux.querySelector('button');
+    remuxBtn.click();
+    await wait(20);
+    assert.equal(grabs.length, 0);
+    assert.match(asked[0], /^Grab this release through Radarr\?/);
+    assert.match(asked[0], /Dune\.2021\.1080p\.REMUX/);
+    assert.match(asked[0], /20\.00 GB/);
+    assert.match(asked[0], /Radarr rejected this release:\n- Not an upgrade\n\nGrab anyway\?/);
+    // accept: grabbed, button says so and stays disabled
+    remuxBtn.click();
+    await wait(30);
+    assert.deepEqual(grabs, [{ Guid: 'rel-4', IndexerId: 4 }]);
+    assert.equal(remuxBtn.textContent, 'Sent ✓');
+    assert.equal(remuxBtn.disabled, true);
+    // a clean release: no rejection warning in the prompt; a refused call re-enables the button and says why
+    const clean = rowsOf(d).find((tr) => /2160p\.WEB-DL/.test(tr.textContent));
+    const cleanBtn = clean.querySelector('button');
+    w.confirm = (m) => { asked.push(m); return true; };
+    cleanBtn.click();
+    await wait(30);
+    assert.ok(!/rejected this release/.test(asked.at(-1)));
+    assert.deepEqual(grabs.at(-1), { Guid: 'rel-1', IndexerId: 1 });
+    assert.equal(cleanBtn.disabled, false);
+    assert.equal(cleanBtn.textContent, 'Grab');
+    assert.match(d.getElementById('rpRelStatus').textContent, /^Radarr refused: no response$/);
+    assert.match(d.getElementById('rpRelStatus').className, /\bko\b/);
+});
+
 finish();
