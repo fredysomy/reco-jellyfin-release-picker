@@ -387,4 +387,34 @@ await test('series: episodes of the first real season loaded, whole season or on
     assert.ok(d.getElementById('rpRelSeriesOpts').classList.contains('rp-hidden'));
 });
 
+await test('loading failures: list, search and episodes report the error instead of failing silently', async () => {
+    const { d } = await open(baseCfg, {
+        ...EN,
+        ...releaseRoutes({
+            '/RecoPlus/Releases/Radarr/Movies': () => Promise.reject(new Error('radarr down')),
+        }),
+    });
+    await wait(30);
+    d.querySelector('.rp-tab[data-tab="releases"]').click();
+    await wait(30);
+    assert.match(d.getElementById('rpRelStatus').textContent, /^Loading failed: radarr down$/);
+    assert.match(d.getElementById('rpRelStatus').className, /\bko\b/);
+    assert.equal(d.getElementById('rpRelTitles').textContent, 'No movies in Radarr.');
+
+    const second = await openMovies({
+        '/RecoPlus/Releases/Radarr/Releases': () => Promise.reject(new Error('indexers offline')),
+        '/RecoPlus/Releases/Sonarr/Episodes': () => Promise.reject(new Error('no episodes')),
+    });
+    second.d.querySelector('.rp-rel-titlebtn').click();
+    await wait(30);
+    assert.equal(second.d.getElementById('rpRelStatus').textContent, 'Search failed: indexers offline');
+    assert.ok(second.d.getElementById('rpRelTable').classList.contains('rp-hidden'));
+    assert.ok(second.d.getElementById('rpRelControls').classList.contains('rp-hidden'));
+    second.d.getElementById('rpRelSeries').click();
+    await wait(30);
+    second.d.querySelector('.rp-rel-titlebtn').click();
+    await wait(30);
+    assert.equal(second.d.getElementById('rpRelStatus').textContent, 'call failed');
+});
+
 finish();
