@@ -226,4 +226,50 @@ await test('movies: selecting a movie runs the interactive search, rejections ar
     assert.match(d.getElementById('rpRelStatus').textContent, /Current file: Arrival\.2016\.mkv \(5\.00 GB\)\./);
 });
 
+await test('releases table: text filters, Enter in the filter does not submit, header sorts toggle and say their direction', async () => {
+    const { d, saved } = await openMovies();
+    d.querySelectorAll('.rp-rel-titlebtn')[0].click();
+    await wait(30);
+    const filter = d.getElementById('rpRelFilter');
+    const unrelated = d.getElementById('rpRelUnrelated');
+    unrelated.checked = true;
+    fire(d, unrelated, 'change');
+    // filter: all words must match title, quality, indexer or languages
+    filter.value = 'english 2160p';
+    fire(d, filter, 'input');
+    assert.deepEqual(rowTitles(d), ['Dune.2021.2160p.WEB-DL']);
+    filter.value = 'indexerb';
+    fire(d, filter, 'input');
+    assert.deepEqual(rowTitles(d), ['Dune.2021.1080p.BluRay']);
+    filter.value = 'nothing-like-this';
+    fire(d, filter, 'input');
+    assert.equal(rowsOf(d).length, 0);
+    filter.value = '';
+    fire(d, filter, 'input');
+    assert.equal(rowsOf(d).length, 4);
+    // Enter in the search field never submits the settings form
+    const ev = new d.defaultView.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    filter.dispatchEvent(ev);
+    assert.equal(ev.defaultPrevented, true);
+    assert.equal(saved.length, 0);
+    // sorting: default seeders descending, shown on its header
+    const header = (k) => d.querySelector(`#rpRelTable th button[data-k="${k}"]`);
+    assert.match(header('seeders').textContent, /▼$/);
+    assert.equal(header('seeders').closest('th').getAttribute('aria-sort'), 'descending');
+    header('title').click();
+    assert.deepEqual(rowTitles(d), ['Dune.2021.1080p.BluRay', 'Dune.2021.1080p.REMUX', 'Dune.2021.2160p.WEB-DL', 'Dune.2021.720p.HDTV']);
+    assert.match(header('title').textContent, /▲$/);
+    assert.equal(header('title').closest('th').getAttribute('aria-sort'), 'ascending');
+    assert.equal(header('seeders').closest('th').getAttribute('aria-sort'), 'none');
+    header('title').click();
+    assert.deepEqual(rowTitles(d), ['Dune.2021.720p.HDTV', 'Dune.2021.2160p.WEB-DL', 'Dune.2021.1080p.REMUX', 'Dune.2021.1080p.BluRay']);
+    header('indexer').click();
+    assert.deepEqual(rowTitles(d), ['Dune.2021.2160p.WEB-DL', 'Dune.2021.1080p.BluRay', 'Dune.2021.720p.HDTV', 'Dune.2021.1080p.REMUX']);
+    header('size').click();
+    assert.equal(rowTitles(d)[0], 'Dune.2021.1080p.REMUX', 'numeric column starts descending');
+    header('ageDays').click();
+    assert.equal(rowTitles(d)[0], 'Dune.2021.720p.HDTV', 'oldest first when descending');
+    assert.equal(rowTitles(d).at(-1), 'Dune.2021.1080p.REMUX', 'unknown age last');
+});
+
 finish();
