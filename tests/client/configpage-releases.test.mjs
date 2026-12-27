@@ -417,4 +417,35 @@ await test('loading failures: list, search and episodes report the error instead
     assert.equal(second.d.getElementById('rpRelStatus').textContent, 'call failed');
 });
 
+await test('translations: the picker speaks the page\'s language (French page, German and Spanish dictionaries cover its keys)', async () => {
+    const asked = [];
+    const fr = await open({ ...baseCfg, Language: 'French' }, releaseRoutes());
+    await wait(30);
+    assert.equal(fr.d.querySelector('.rp-tab[data-tab="releases"]').textContent, FR['Releases']);
+    assert.equal(fr.d.getElementById('rpRelHeading').textContent, FR['Pick a movie on the left']);
+    const boxes = [...fr.d.querySelectorAll('.rp-pane[data-pane="releases"] .rp-box h3')].map((x) => x.textContent);
+    assert.deepEqual(boxes, [FR['Radarr connection'], FR['Sonarr connection'], FR['Release picker']]);
+    fr.w.confirm = (m) => { asked.push(m); return false; };
+    fr.d.querySelector('.rp-tab[data-tab="releases"]').click();
+    await wait(30);
+    fr.d.getElementById('rpRadarrKeyClear').click();
+    await wait(20);
+    assert.equal(asked.at(-1), FR['Clear the saved Radarr key?']);
+    fr.d.querySelector('.rp-rel-titlebtn').click();
+    await wait(30);
+    const headers = [...fr.d.querySelectorAll('#rpRelTable th')].map((x) => x.textContent.trim());
+    for (const k of ['Release', 'Quality', 'Size', 'Seeders', 'Age', 'Indexer']) {
+        assert.ok(headers.some((x) => x.startsWith(FR[k])), k + ': ' + headers.join(' | '));
+    }
+    assert.match(fr.d.getElementById('rpRelStatus').textContent, /^4 versions\./);
+    // the keys built at run time by the picker are in all three dictionaries
+    const pickerKeys = ['Releases', 'Radarr connection', 'Sonarr connection', 'Release picker', 'Pick a movie on the left', 'Pick a series on the left',
+        'Season', 'Episode', 'Search', 'Whole season', 'Specials', 'Season {0}', 'Episode {0}', 'Episode {0}: {1}', 'No movies in Radarr.',
+        'No series in Sonarr.', 'Missing', 'Have: {0}', '{0} / {1} episodes', 'Grab', 'Grab this release through {0}?', '{0} rejected this release:',
+        'Grab anyway?', 'Sending…', 'Sent ✓', '{0} refused: {1}', 'Clear the saved Radarr key?', 'Clear the saved Sonarr key?'];
+    for (const [lang, dict] of [['fr', FR], ['de', DE], ['es', ES]]) {
+        assert.deepEqual(pickerKeys.filter((k) => !dict[k]), [], lang);
+    }
+});
+
 finish();
