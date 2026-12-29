@@ -1208,6 +1208,8 @@
   "the server's": "el del servidor",
   "the webhook redirects to another address: save the final address": "el webhook redirige a otra dirección: guarde la dirección final",
   "title not suggested": "título no propuesto",
+  "title not found in Radarr or Sonarr": "título no encontrado en Radarr o Sonarr",
+  "title not found in Sonarr": "título no encontrado en Sonarr",
   "titles shown not counted (General tab)": "títulos mostrados no contados (pestaña General)",
   "too many titles": "demasiados títulos",
   "top 20": "top 20",

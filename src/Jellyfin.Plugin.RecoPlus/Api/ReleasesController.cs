@@ -1,11 +1,15 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.RecoPlus.Data;
 using Jellyfin.Plugin.RecoPlus.ReleasePicker;
+using Jellyfin.Plugin.RecoPlus.Seerr;
+using Jellyfin.Plugin.RecoPlus.Service;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -30,6 +34,22 @@ public sealed class GrabBody
     public int IndexerId { get; set; }
 }
 
+/// <summary>Release picker lookup or grab target from a Seerr title.</summary>
+public sealed class PickerTargetBody
+{
+    public string? MediaType { get; set; }
+
+    public int TmdbId { get; set; }
+
+    public int SeasonNumber { get; set; }
+
+    public int? EpisodeNumber { get; set; }
+
+    public string? Guid { get; set; }
+
+    public int IndexerId { get; set; }
+}
+
 /// <summary>Radarr and Sonarr release picker API. Everything requires an administrator.</summary>
 [ApiController]
 [Route("RecoPlus")]
@@ -37,12 +57,194 @@ public sealed class ReleasesController : RecoControllerBase
 {
     private readonly ReleaseService _releases;
     private readonly SecretStore _secrets;
+    private readonly RecoService _reco;
+    private readonly SeerrService _seerr;
+    private readonly Microsoft.Extensions.Logging.ILogger<ReleasesController> _log;
 
-    public ReleasesController(ReleaseService releases, SecretStore secrets)
+    public ReleasesController(ReleaseService releases, SecretStore secrets, RecoService reco, SeerrService seerr,
+        Microsoft.Extensions.Logging.ILogger<ReleasesController> log)
     {
         _releases = releases;
         _secrets = secrets;
+        _reco = reco;
+        _seerr = seerr;
+        _log = log;
     }
+
+    /// <summary>Requests a missing title through Seerr so its configured Radarr or Sonarr entry is created.</summary>
+    [HttpPost("Releases/Picker/Add")]
+    [MaxBody(16 * 1024)]
+    [Authorize]
+    public async Task<ActionResult> PickerAdd([FromBody] PickerTargetBody body, CancellationToken ct)
+    {
+        if (body is null || !ValidMedia(body.MediaType) || body.TmdbId <= 0)
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        var me = CurrentUser;
+        if (me is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!_seerr.Configured)
+        {
+            return BadRequest(Msg("requests disabled"));
+        }
+
+        var account = _reco.For(me.Value);
+        if (account is null || account.SeerrUserId <= 0)
+        {
+            return BadRequest(Msg("account not linked to Seerr"));
+        }
+
+        try
+        {
+            var requestId = await _seerr.Client().RequestAsync(account.SeerrUserId, body.MediaType!, body.TmdbId, ct).ConfigureAwait(false);
+            return Ok(new { requested = true, requestId, message = L("requested") });
+        }
+        catch (SeerrException ex) when (ex.Outcome)
+        {
+            if (ex.Status is HttpStatusCode.Conflict or HttpStatusCode.Accepted)
+            {
+                return Ok(new { requested = true, requestId = 0, message = L(ex.Packed) });
+            }
+            return StatusCode(StatusCodes.Status502BadGateway, Msg(ex.Packed));
+        }
+        catch (SeerrException ex)
+        {
+            Microsoft.Extensions.Logging.LoggerExtensions.LogWarning(_log, "Reco+: release picker request to Seerr failed: {Msg}", ex.Message);
+            return StatusCode(StatusCodes.Status502BadGateway, Msg("Seerr unavailable (the detail is in the server log)"));
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, Msg("Seerr unreachable"));
+        }
+    }
+
+    /// <summary>Finds the configured Radarr or Sonarr item for a Seerr/TMDb title.</summary>
+    [HttpGet("Releases/Picker/Lookup")]
+    [Authorize]
+    public async Task<ActionResult> PickerLookup([FromQuery] string mediaType, [FromQuery] int tmdbId, CancellationToken ct)
+    {
+        if (!ValidMedia(mediaType) || tmdbId <= 0)
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            var target = await FindAsync(mediaType, tmdbId, ct).ConfigureAwait(false);
+            return target is null ? NotFound(Msg("title not found in Radarr or Sonarr")) : Ok(target);
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Returns episodes for a Sonarr season resolved from a Seerr/TMDb title.</summary>
+    [HttpGet("Releases/Picker/Episodes")]
+    [Authorize]
+    public async Task<ActionResult> PickerEpisodes([FromQuery] string mediaType, [FromQuery] int tmdbId, [FromQuery] int seasonNumber, CancellationToken ct)
+    {
+        if (!ValidMedia(mediaType) || tmdbId <= 0 || seasonNumber < 0 || mediaType != "tv")
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            var target = await FindAsync(mediaType, tmdbId, ct).ConfigureAwait(false);
+            return target is null ? NotFound(Msg("title not found in Sonarr"))
+                : Ok(await _releases.Sonarr().EpisodesAsync(target.Id, seasonNumber, ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Searches Radarr or Sonarr releases for a Seerr/TMDb title.</summary>
+    [HttpGet("Releases/Picker/Search")]
+    [Authorize]
+    public async Task<ActionResult> PickerSearch([FromQuery] string mediaType, [FromQuery] int tmdbId, [FromQuery] int seasonNumber, [FromQuery] int? episodeNumber, CancellationToken ct)
+    {
+        if (!ValidMedia(mediaType) || tmdbId <= 0 || seasonNumber < 0 || (episodeNumber is int ep && ep <= 0))
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            var target = await FindAsync(mediaType, tmdbId, ct).ConfigureAwait(false);
+            if (target is null)
+            {
+                return NotFound(Msg("title not found in Radarr or Sonarr"));
+            }
+
+            var releases = mediaType == "movie"
+                ? await _releases.Radarr(search: true).ReleasesAsync(target.Id, ct).ConfigureAwait(false)
+                : await _releases.Sonarr(search: true).ReleasesAsync(target.Id, seasonNumber, episodeNumber, ct).ConfigureAwait(false);
+            return Ok(releases);
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    /// <summary>Grabs a release from the modal picker for a resolved Seerr/TMDb title.</summary>
+    [HttpPost("Releases/Picker/Grab")]
+    [MaxBody(16 * 1024)]
+    [Authorize]
+    public async Task<ActionResult> PickerGrab([FromBody] PickerTargetBody body, CancellationToken ct)
+    {
+        if (body is null || !ValidMedia(body.MediaType) || body.TmdbId <= 0 || string.IsNullOrWhiteSpace(body.Guid)
+            || body.Guid.Length > 2048 || body.IndexerId <= 0)
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            var target = await FindAsync(body.MediaType!, body.TmdbId, ct).ConfigureAwait(false);
+            if (target is null)
+            {
+                return NotFound(Msg("title not found in Radarr or Sonarr"));
+            }
+
+            if (body.MediaType == "movie")
+            {
+                await _releases.Radarr().GrabAsync(body.Guid.Trim(), body.IndexerId, ct).ConfigureAwait(false);
+            }
+            else
+            {
+                await _releases.Sonarr().GrabAsync(body.Guid.Trim(), body.IndexerId, ct).ConfigureAwait(false);
+            }
+
+            return Ok(new { ok = true });
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
+    private async Task<dynamic?> FindAsync(string mediaType, int tmdbId, CancellationToken ct)
+    {
+        if (mediaType == "movie")
+        {
+            var movie = (await _releases.Radarr().MoviesAsync(ct).ConfigureAwait(false)).FirstOrDefault(x => x.TmdbId == tmdbId);
+            return movie is null ? null : new { Id = movie.Id, service = "radarr", title = movie.Title, year = movie.Year, hasFile = movie.HasFile, file = movie.File, size = movie.Size };
+        }
+
+        var series = (await _releases.Sonarr().SeriesAsync(ct).ConfigureAwait(false)).FirstOrDefault(x => x.TmdbId == tmdbId);
+        return series is null ? null : new { Id = series.Id, service = "sonarr", title = series.Title, year = series.Year, seasons = series.Seasons };
+    }
+
+    private static bool ValidMedia(string? mediaType) => mediaType is "movie" or "tv";
 
     /// <summary>Saved URLs and API key states of Radarr and Sonarr (never the keys).</summary>
     [HttpGet("Releases/Status")]

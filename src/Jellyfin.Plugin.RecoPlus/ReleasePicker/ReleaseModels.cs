@@ -15,6 +15,9 @@ public sealed class MovieEntry
     [JsonPropertyName("year")]
     public int? Year { get; set; }
 
+    [JsonPropertyName("tmdbId")]
+    public int TmdbId { get; set; }
+
     [JsonPropertyName("hasFile")]
     public bool HasFile { get; set; }
 
@@ -55,6 +58,9 @@ public sealed class SeriesEntry
 
     [JsonPropertyName("year")]
     public int? Year { get; set; }
+
+    [JsonPropertyName("tmdbId")]
+    public int TmdbId { get; set; }
 
     [JsonPropertyName("hasFile")]
     public bool HasFile { get; set; }
