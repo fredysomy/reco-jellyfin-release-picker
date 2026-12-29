@@ -20,7 +20,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Filters;
 using RecoPlus.Engine;
-
 namespace Jellyfin.Plugin.RecoPlus.Api;
 
 /// <summary>Request of a title of the extended mode.</summary>
