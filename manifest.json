@@ -1,116 +1,20 @@
 [
   {
-    "guid": "6b1f3c52-8d0e-4f7a-9c41-2e5d7a90c3b8",
-    "name": "Reco+",
-    "description": "Personal recommendations that replace Jellyfin's own: full watch history, abandoned titles counted negatively (with a margin), saga-aware lists, Seerr requests as a short-term signal, optional suggestions from outside the library, manual calibration on your own history. Precomputed and cached; parts that no longer match the Jellyfin version switch themselves off and notify. Source, documentation and issues: https://github.com/crocodile13/jellyfin-plugin-recoplus",
-    "overview": "Personal recommendations for Jellyfin 12, computed in the background from each account's history.",
-    "owner": "crocodile13",
+    "guid": "af1d4385-4a91-48e9-9684-d526746eb2c8",
+    "name": "Reco+ Release Picker",
+    "description": "Personal recommendations for Jellyfin 12 with a Radarr and Sonarr release picker. Source, documentation and issues: https://github.com/fredysomy/reco-jellyfin-release-picker",
+    "overview": "Personal recommendations for Jellyfin 12, with a Radarr and Sonarr release picker.",
+    "owner": "fredysomy",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/crocodile13/jellyfin-plugin-recoplus/main/assets/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/fredysomy/reco-jellyfin-release-picker/main/assets/thumb.png",
     "versions": [
       {
         "version": "1.8.1.0",
         "changelog": "1.8.1 (Jellyfin 12.2 to 12.4): a fix for the settings page after the update to 1.8.0.\n\nSorry for the trouble: after updating to 1.8.0, the settings page could show its texts without any setting when the browser or a proxy in front of Jellyfin still kept a file of 1.7.\n\n- The settings page now always loads the components of its own version\n- If it is still given another version, it says so and tells what to do\n\nSettings are kept. Release notes: https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/tag/v1.8.1.0",
         "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.8.1.0/RecoPlus_1.8.1.0.zip",
-        "checksum": "e67a3fc522d0f090b2324f17048b1c1d",
-        "timestamp": "2026-12-20T01:17:47Z"
-      },
-      {
-        "version": "1.8.0.0",
-        "changelog": "1.8.0 (Jellyfin 12.2 to 12.4): titles already seen, set per section.\n\n- The saga rule, titles watched long ago and titles already marked are set in each section\n- Experimental: push back another version of a title already watched (remake, reboot)\n- Settings not measured yet are shown only in experimental mode\n- Editing several sections reworked; an anchored section can give several rows\n- Data folder better protected; fixes on the settings and users pages\n\nSettings are kept. Release notes: https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/tag/v1.8.0.0",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.8.0.0/RecoPlus_1.8.0.0.zip",
-        "checksum": "f63e71ad9fbad1a8622e468d4940d8e8",
-        "timestamp": "2026-12-15T19:57:29Z"
-      },
-      {
-        "version": "1.7.1.0",
-        "changelog": "1.7.1 (Jellyfin 12.2 to 12.4): fixes for the home screen after an update and for the settings page.\n\n- Reco+ rows no longer go missing for some accounts after an update or a restart\n- Rows of titles outside the library stay after leaving the home screen and coming back\n- The settings page no longer keeps a processor core busy\n- The settings page is readable on a phone\n- Help bubbles close as soon as the mouse leaves them\n\nSettings are kept. Full notes: https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/tag/v1.7.1.0",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.7.1.0/RecoPlus_1.7.1.0.zip",
-        "checksum": "31799cf9ec4bef634acbde7b314c1d28",
-        "timestamp": "2026-12-08T15:18:56Z"
-      },
-      {
-        "version": "1.7.0.0",
-        "changelog": "1.7.0 (Jellyfin 12.2 to 12.4): home activity measurement, a \"Best rated of all time\" section and fairer current lists.\n\n- Home activity measurement, off by default, with erase and pseudonymised export\n- \"Best rated of all time\" section; all-time lists corrected for the era\n- Titles outside the library appear at once\n- Warnings when Home Screen Sections, File Transformation or Plugin Pages is missing\n- Fixes for the home screen without Home Screen Sections and for the settings page\n\nSettings are kept. Full notes: https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/tag/v1.7.0.0",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.7.0.0/RecoPlus_1.7.0.0.zip",
-        "checksum": "f8f9d48e7e9d0390a77053413266ec7d",
-        "timestamp": "2026-12-07T15:21:15Z"
-      },
-      {
-        "version": "1.6.0.0",
-        "changelog": "1.6.0 (Jellyfin 12.2 to 12.4): clearer section cards and settings, edit several sections at once, better current lists. Each section card groups its settings in titled frames (source, movies or series, display, order, filters, titles outside the library), with the top-of-list composition, anchoring, years and rating, TMDb thresholds and each filter's include and exclude fields in their own frame; an opened card says how many more settings the advanced and expert levels show, with a link to show them. \"Edit several sections\" lets you tick sections and change what they share at once: common values are shown, different ones are marked, only what you touch is applied, and filters add or remove values without erasing the others. \"Add a section\" starts from a blank template too. Every box folds by its title. Ignored accounts and the accounts' country are chosen by name in a type-and-Enter field, on the settings page and on each user's page; single-country settings are dropdowns. The \"essential\" level is now \"basic\", help texts say the effect first, and labels on two or three lines no longer overlap. Current lists: Trending keeps what people actually watch (TMDb popularity 25 and rating 6, no vote minimum; measured against the box office, 9 of 11 hits instead of 6), Upcoming shows more of the most anticipated titles, and a title not released yet only appears in Upcoming (a 2027 film could lead Trending). Security: every data file the plugin reads is size-bounded, including Home Screen Sections' file. Your settings are kept; Trending and Upcoming thresholds still at the old defaults move to the new ones, values you changed stay. Going back to 1.5.0 keeps your settings.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.6.0.0/RecoPlus_1.6.0.0.zip",
-        "checksum": "9fbee987e04d1dd5b5a73e0dd3bc029d",
-        "timestamp": "2026-12-04T20:37:14Z"
-      },
-      {
-        "version": "1.5.0.0",
-        "changelog": "1.5.0 (Jellyfin 12.2 to 12.4): every home row is now an ordinary section. The Home tab shows one card per section, folded on one summary line and opened with a click; the order of the cards is the priority order. The rows Reco+ creates by default can be switched off, edited, duplicated, deleted and added back from a template, like any section you add. Every section offers the same settings: its source (the account's ranking, the library's new arrivals, a current TMDb list) with the settings of that source, movies, series, both or two rows, filters that include or exclude genres, tags, people, studios, countries, languages and libraries (one field per filter: type, press Enter), years and rating, separate minimum TMDb votes for movies and for series, order, share of taste and daily renewal, library titles, titles outside the library or both with their mixing, size, and whether it may repeat titles already shown higher up. \"Because you liked …\" is no longer a special row: any section can be anchored on a liked title. At the top of the Home tab, each use of Jellyfin that Reco+ fills (suggestions read by banners such as Media Bar Enhanced, the movies' Suggestions tab, \"More like this\") has its own card and settings, and a box holds what applies to every section, including genres and tags excluded everywhere (now also in \"More like this\"). The Lists tab is gone: everything is in the Home tab. Clearer settings page across every tab: shares are set with sliders showing their value, every dropdown has a visible label, account lists are sorted, each engine factor has its own settings right under it (\"seen together\" can be switched off where its settings are), developer mode moves to a Diagnostics box on the Status tab, and the page uses the Jellyfin theme's colours. The dashboard menu entry uses Jellyfin's own icon. Fixes: deleting a section placed second could leave Home Screen Sections showing an empty home; the current lists status said \"Seerr unavailable\" when Seerr was simply turned off. Your settings are kept and your home screen is unchanged after the update. Going back to an earlier version keeps your settings, except the home rows, which it shows with its own defaults. The catalogue now lists the grouped releases from 1.1.0 on; the 1.0.x development builds remain on GitHub.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.5.0.0/RecoPlus_1.5.0.0.zip",
-        "checksum": "cdc0dd361a6c29932e9db156949801eb",
-        "timestamp": "2026-12-02T19:41:41Z"
-      },
-      {
-        "version": "1.4.0.0",
-        "changelog": "1.4.0 (Jellyfin 12.2 to 12.4): add your own home sections. \"Add a section\" (Home tab) builds a row entirely to your liking: where its titles come from (the account's ranking, the library's new arrivals, a current TMDb list), movies, series, both or two rows, library titles, titles outside the library or both, filters (genres, excluded genres, libraries, years, rating, countries, original language, studios, people, tags), order (taste, recently added or released, best rated, daily shuffle) and size. The existing rows are preset sections of the same kind, and a priority order decides which section gets a title that would suit several. Every row, For you included, can be switched off: it is no longer offered to Home Screen Sections nor computed. Suggestions (banners such as Media Bar Enhanced) and the movies' Suggestions tab each read the section you choose, or Jellyfin's own answers, with library titles only. Hiding or switching off For you no longer makes the account's best titles vanish from the home screen, and its pinned titles (new episodes, next part of a saga, an arrived request) move to the following rows. Clearer Home tab and \"What Reco+ replaces in Jellyfin\" box; the dashboard menu icon matches the icons around it. Fixes: the option to let titles watched long ago come back in the current lists had no effect; account data files could be written over each other, and a deleted account is now forgotten at once; with exploration settings pushed to their maximums, a full computation's Seerr exploration stops after 8 minutes and carries on at the next one, instead of running for half an hour. Security: the Seerr key and the webhook token are tied to the address they were entered for (an address changed later never receives them), a write failure in the plugin's data folder raises an alert, oversized requests are refused, log masking is hardened. Your settings are kept: the former replacement switches move to the new choices, and without custom sections the home screen is unchanged.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.4.0.0/RecoPlus_1.4.0.0.zip",
-        "checksum": "2f77b86acdcc60c3a426bb41da63e009",
-        "timestamp": "2026-12-01T08:52:06Z"
-      },
-      {
-        "version": "1.3.0.0",
-        "changelog": "1.3.0 (Jellyfin 12.2 to 12.4): the current lists (Trending, Most popular of all time, New releases) are much more selective. Their minimum votes and ratings now come from a survey of 2,800 titles of TMDb's lists: 300 votes and 6/10 for Trending, 1,000 votes and 6.5/10 for Most popular of all time, 100 votes and 6.5/10 for New releases (20 votes let almost any title through). Trending and Most popular of all time get a minimum rating. A series needs a quarter of the votes, since TMDb counts about four times fewer for series. Upcoming titles, which have neither votes nor rating yet, no longer have a minimum-votes setting that could empty the row. Values still at the old defaults move to the new ones; values you changed stay. Settings page: each current list has its own block (what is read, order, filters), the shared filter rules are explained once, and long ranking factor names no longer spill out of their row.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.3.0.0/RecoPlus_1.3.0.0.zip",
-        "checksum": "85fc257e6c3e0dde4d8c4d5524d94590",
-        "timestamp": "2026-11-27T20:37:02Z"
-      },
-      {
-        "version": "1.2.0.0",
-        "changelog": "1.2.0 (Jellyfin 12.2 to 12.4): a New releases row shows what has just come out in each account's country (theaters, digital, TV), movies and series. Each account's country is detected (browser time zone and languages, Jellyfin language, usual subtitles) or chosen: one country, several, or international. A new Title origin factor gently lifts titles in a language and from a country familiar to the account. With the Plugin Pages plugin, every user gets a Reco+ page to set their country and titles outside the library. Popular becomes Most popular of all time (TMDb's most voted titles), and every current list renews each day (adjustable). A title you requested goes on top of For you and of banners such as Media Bar Enhanced for 3 days when it arrives, then takes its normal place. Fixes: Popular and New releases only listed titles in the server's language (Seerr filter); switching extended mode back on now recomputes at once; the settings page uses Jellyfin's own look, the full width and no folded sections. Security: Seerr and the webhook never follow redirects, Seerr answers are size-limited, the secrets file is private.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.2.0.0/RecoPlus_1.2.0.0.zip",
-        "checksum": "0aad2c6899187b21342379f8ed1c2914",
-        "timestamp": "2026-11-27T16:03:07Z"
-      },
-      {
-        "version": "1.1.3.0",
-        "changelog": "1.1.3 (Jellyfin 12.2 to 12.4): rows were missing for some accounts. An account that had saved its own Home Screen Sections choice never saw the Reco+ rows added to the Home Screen Sections table afterwards (Trending, Popular…): they are now ticked for it once, and stay unticked if it unticks them. The Preview tab says which rows Home Screen Sections does not show to an account. A row with no title from the library (Upcoming, or a current list whose library titles the account has already watched) stayed empty: its titles outside the library are now shown.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.1.3.0/RecoPlus_1.1.3.0.zip",
-        "checksum": "e3f2764c747c0e7f4370142dfdeef9e0",
-        "timestamp": "2026-11-26T21:05:08Z"
-      },
-      {
-        "version": "1.1.2.0",
-        "changelog": "1.1.2 (Jellyfin 12.2 to 12.4): calibration no longer runs out of memory on larger servers — each case keeps only what that account's ranking reads, and the calibration caches have a size limit (measured on a MovieLens server: peak memory 4.3 GB → 1.2 GB, 54 → 13 minutes, same result). The options of the settings level selector are readable again when the list is open. Security: the Seerr API key and the Gotify token are no longer sent along when Seerr or the webhook answer with a redirect (the error now names the address to save instead), and Seerr answers are size-limited.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.1.2.0/RecoPlus_1.1.2.0.zip",
-        "checksum": "cbbb94022bc45b6ceef09165cd3abc96",
-        "timestamp": "2026-11-26T18:00:32Z"
-      },
-      {
-        "version": "1.1.1.0",
-        "changelog": "1.1.1 (Jellyfin 12.2 to 12.4): \"Recompute now\" clicked while a full computation was already running was silently ignored, so new settings (or a Seerr connection just saved) only applied at the next computation. The request now waits and runs right after the current computation.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.1.1.0/RecoPlus_1.1.1.0.zip",
-        "checksum": "fcd1a746a23c8f991f44eb9d170f0af3",
-        "timestamp": "2026-11-24T19:10:38Z"
-      },
-      {
-        "version": "1.1.0.0",
-        "changelog": "1.1.0 (Jellyfin 12.2 to 12.4): start of the 1.1 series. From now on a version groups a coherent set of changes (1.minor.patch: features in a minor version, fixes in a patch) instead of one version per change, so updates are fewer and each says more. Same features as 1.0.55 — German and Spanish interface, visual preview, discovery boldness slider, reasons on title pages, three settings levels, honest calibration gains; the full history is in CHANGELOG.md. The catalogue no longer lists 1.0.36, which was never released.",
-        "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/download/v1.1.0.0/RecoPlus_1.1.0.0.zip",
-        "checksum": "f52ea3946011ed8a3d71198fcd5c6896",
-        "timestamp": "2026-11-24T05:11:33Z"
+        "sourceUrl": "https://github.com/fredysomy/reco-jellyfin-release-picker/releases/download/v1.8.1.0/RecoPlus_1.8.1.0.zip",
+        "checksum": "683de4f4a3fb11eb68b6fe9b3fb70fbe",
+        "timestamp": "2026-12-29T08:14:04Z"
       }
     ]
   }
