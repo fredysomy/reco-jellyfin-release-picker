@@ -511,6 +511,20 @@
                         <div class="rp-result" id="rpSonarrTestResult"></div>
                     </div>
                     <div class="rp-box">
+                        <h3>Torrent file lists</h3>
+                        <p>Optional: lists the files inside torrent releases (Details and Files buttons) for movies and series. Prowlarr download links are resolved from the Jellyfin server, then the torrent metadata helper is used when the .torrent file or magnet link is not enough; its token is stored separately (file with 600 permissions), never returned by the API, and bound to this URL.</p>
+                        <div class="rp-grid" data-fields="torrentmeta"></div>
+                        <div class="rp-field">
+                            <div class="inputContainer">
+                                <label class="inputLabel" for="rpTorrentMetaToken">Torrent files helper token — <span id="rpTorrentMetaTokenState" class="mute">…</span></label>
+                                <input is="emby-input" type="password" id="rpTorrentMetaToken" autocomplete="new-password" placeholder="leave empty to keep the saved key">
+                            </div>
+                        </div>
+                        <div class="rp-row">
+                            <button is="emby-button" type="button" class="raised" id="rpTorrentMetaTokenClear"><span>Clear the saved key</span></button>
+                        </div>
+                    </div>
+                    <div class="rp-box">
                         <h3>Release picker</h3>
                         <p>Pick a movie or a series, search indexers and grab the release you want; Radarr and Sonarr track the download and import it as usual. Rejected releases are flagged before you grab one.</p>
                         <p class="rp-result mute" id="rpRelStatus" role="status"></p>
@@ -991,6 +1005,8 @@
         // ---- Release picker
         ["RadarrUrl", "Radarr URL", "text", "Address the Jellyfin server uses to reach Radarr, e.g. http://radarr:7878 on a Docker network.", 0, 0, 0, "radarr", "c"],
         ["SonarrUrl", "Sonarr URL", "text", "Address the Jellyfin server uses to reach Sonarr, e.g. http://sonarr:8989 on a Docker network.", 0, 0, 0, "sonarr", "c"],
+        ["ProwlarrUrl", "Prowlarr URL", "text", "Address the Jellyfin server uses to reach Prowlarr, e.g. http://prowlarr:9696 on a Docker network. Download links pointing to the prowlarr host are rewritten to this address for torrent file listings.", 0, 0, 0, "torrentmeta", "c"],
+        ["TorrentMetaUrl", "Torrent files helper URL", "text", "Address the Jellyfin server uses to reach the torrent metadata helper that lists the files of a torrent when the indexer does not return the .torrent file or a magnet link. Empty = helper disabled.", 0, 0, 0, "torrentmeta", "c"],
         // ---- Extended mode
         ["ExtendedEnabled", "Enable extended mode", "bool", "Also recommends titles missing from the library. The account's parental control is respected, with Jellyfin's rules (classification of the chosen country, unrated titles and blocked tags according to the account).", 0, 0, 0, "ext", "c"],
         ["ExtendedBoldness", "Discovery boldness", "slider", "Cautious: well-known, highly rated titles; bold: more obscure ones and more randomness, always ranked by the account's tastes. Sets four expert exploration settings in one move; changing one of them shows “set by hand”.", 5, 0, 100, "ext", "c", "50"],
@@ -3723,9 +3739,13 @@
           if (s && s.sonarr) {
             $("#rpSonarrKeyState").textContent = s.sonarr.apiKey || "";
           }
+          if (s && s.torrentMeta) {
+            $("#rpTorrentMetaTokenState").textContent = s.torrentMeta.apiKey || "";
+          }
         }, function() {
           $("#rpRadarrKeyState").textContent = t("call failed");
           $("#rpSonarrKeyState").textContent = t("call failed");
+          $("#rpTorrentMetaTokenState").textContent = t("call failed");
         });
       }
       function wireService(name, keyId, urlId, testId, clearId, resultId, clearText) {
@@ -4103,6 +4123,11 @@
         });
         wireService("Radarr", "rpRadarrKey", "rp_c_RadarrUrl", "rpRadarrTest", "rpRadarrKeyClear", "rpRadarrTestResult", t("Clear the saved Radarr key?"));
         wireService("Sonarr", "rpSonarrKey", "rp_c_SonarrUrl", "rpSonarrTest", "rpSonarrKeyClear", "rpSonarrTestResult", t("Clear the saved Sonarr key?"));
+        $("#rpTorrentMetaTokenClear").addEventListener("click", function() {
+          if (confirm(t("Clear the saved torrent files token?"))) {
+            api("POST", "Secret", { Name: "TorrentMetaToken", Value: "" }).then(refreshReleaseStatus);
+          }
+        });
         page.querySelector('.rp-tab[data-tab="releases"]').addEventListener("click", function() {
           loadTitles(false);
         });
@@ -4256,11 +4281,11 @@
         $("#rpForm").addEventListener("submit", function(ev) {
           ev.preventDefault();
           Dashboard.showLoadingMsg();
-          var secrets = [["SeerrApiKey", "#rpSeerrKey"], ["WebhookUrl", "#rpHookUrl"], ["WebhookToken", "#rpHookToken"], ["RadarrApiKey", "#rpRadarrKey"], ["SonarrApiKey", "#rpSonarrKey"]].filter(function(p) {
+          var secrets = [["SeerrApiKey", "#rpSeerrKey"], ["WebhookUrl", "#rpHookUrl"], ["WebhookToken", "#rpHookToken"], ["RadarrApiKey", "#rpRadarrKey"], ["SonarrApiKey", "#rpSonarrKey"], ["TorrentMetaToken", "#rpTorrentMetaToken"]].filter(function(p) {
             return $(p[1]).value;
           });
           var chain = Promise.resolve();
-          var forUrl = { SeerrApiKey: "#rp_c_SeerrUrl", WebhookToken: "#rpHookUrl", RadarrApiKey: "#rp_c_RadarrUrl", SonarrApiKey: "#rp_c_SonarrUrl" };
+          var forUrl = { SeerrApiKey: "#rp_c_SeerrUrl", WebhookToken: "#rpHookUrl", RadarrApiKey: "#rp_c_RadarrUrl", SonarrApiKey: "#rp_c_SonarrUrl", TorrentMetaToken: "#rp_c_TorrentMetaUrl" };
           secrets.forEach(function(p) {
             chain = chain.then(function() {
               return api("POST", "Secret", { Name: p[0], Value: $(p[1]).value, For: forUrl[p[0]] ? $(forUrl[p[0]]).value : "" });

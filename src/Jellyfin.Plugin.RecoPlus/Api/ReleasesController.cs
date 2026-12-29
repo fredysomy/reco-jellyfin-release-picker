@@ -59,15 +59,17 @@ public sealed class ReleasesController : RecoControllerBase
     private readonly SecretStore _secrets;
     private readonly RecoService _reco;
     private readonly SeerrService _seerr;
+    private readonly ReleaseFilesService _releaseFiles;
     private readonly Microsoft.Extensions.Logging.ILogger<ReleasesController> _log;
 
     public ReleasesController(ReleaseService releases, SecretStore secrets, RecoService reco, SeerrService seerr,
-        Microsoft.Extensions.Logging.ILogger<ReleasesController> log)
+        ReleaseFilesService releaseFiles, Microsoft.Extensions.Logging.ILogger<ReleasesController> log)
     {
         _releases = releases;
         _secrets = secrets;
         _reco = reco;
         _seerr = seerr;
+        _releaseFiles = releaseFiles;
         _log = log;
     }
 
@@ -267,6 +269,31 @@ public sealed class ReleasesController : RecoControllerBase
         }
     }
 
+    /// <summary>Lists the files inside a torrent release from a recent picker search.</summary>
+    [HttpPost("Releases/Picker/Files")]
+    [MaxBody(16 * 1024)]
+    [Authorize]
+    public async Task<ActionResult> PickerFiles([FromBody] GrabBody body, CancellationToken ct)
+    {
+        if (!ValidGrab(body))
+        {
+            return BadRequest(Msg("invalid values"));
+        }
+
+        try
+        {
+            return Ok(await _releaseFiles.FilesAsync(body.Guid!.Trim(), body.IndexerId, ct).ConfigureAwait(false));
+        }
+        catch (ReleaseFilesException ex)
+        {
+            return StatusCode((int)ex.Status, Msg(ex.Packed));
+        }
+        catch (Exception ex) when (CallFailed(ex, ct))
+        {
+            return Failed(ex);
+        }
+    }
+
     private async Task<dynamic?> FindAsync(string mediaType, int tmdbId, CancellationToken ct)
     {
         if (mediaType == "movie")
@@ -291,6 +318,7 @@ public sealed class ReleasesController : RecoControllerBase
         {
             radarr = new { url = c.RadarrUrl, apiKey = SecretState(SecretStore.RadarrApiKey, c.RadarrUrl) },
             sonarr = new { url = c.SonarrUrl, apiKey = SecretState(SecretStore.SonarrApiKey, c.SonarrUrl) },
+            torrentMeta = new { url = c.TorrentMetaUrl, apiKey = SecretState(SecretStore.TorrentMetaToken, c.TorrentMetaUrl) },
         });
     }
 

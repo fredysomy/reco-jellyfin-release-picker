@@ -25,9 +25,11 @@ function refreshReleaseStatus() {
     return api('GET', 'Releases/Status').then(function (s) {
         if (s && s.radarr) { $('#rpRadarrKeyState').textContent = s.radarr.apiKey || ''; }
         if (s && s.sonarr) { $('#rpSonarrKeyState').textContent = s.sonarr.apiKey || ''; }
+        if (s && s.torrentMeta) { $('#rpTorrentMetaTokenState').textContent = s.torrentMeta.apiKey || ''; }
     }, function () {
         $('#rpRadarrKeyState').textContent = t('call failed');
         $('#rpSonarrKeyState').textContent = t('call failed');
+        $('#rpTorrentMetaTokenState').textContent = t('call failed');
     });
 }
 
@@ -320,6 +322,9 @@ function wireReleases() {
     });
     wireService('Radarr', 'rpRadarrKey', 'rp_c_RadarrUrl', 'rpRadarrTest', 'rpRadarrKeyClear', 'rpRadarrTestResult', t('Clear the saved Radarr key?'));
     wireService('Sonarr', 'rpSonarrKey', 'rp_c_SonarrUrl', 'rpSonarrTest', 'rpSonarrKeyClear', 'rpSonarrTestResult', t('Clear the saved Sonarr key?'));
+    $('#rpTorrentMetaTokenClear').addEventListener('click', function () {
+        if (confirm(t('Clear the saved torrent files token?'))) { api('POST', 'Secret', { Name: 'TorrentMetaToken', Value: '' }).then(refreshReleaseStatus); }
+    });
     page.querySelector('.rp-tab[data-tab="releases"]').addEventListener('click', function () { loadTitles(false); });
 }
 

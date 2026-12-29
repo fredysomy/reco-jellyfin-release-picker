@@ -129,7 +129,6 @@
             }, 250);
         });
     }
-
     window.__recoPlusCreate = el;
     function loadReleasePickerScript() { if (document.querySelector('script[data-recoplus-release-picker]')) { return; } var s = document.createElement('script'); s.src = (api() && api().getUrl ? api().getUrl('RecoPlus/releasePicker.js') : '/RecoPlus/releasePicker.js'); s.setAttribute('data-recoplus-release-picker', '1'); (document.head || document.documentElement).appendChild(s); }
     loadReleasePickerScript();

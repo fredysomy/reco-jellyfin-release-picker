@@ -31,6 +31,7 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
         services.AddHttpClient(Notifier.HttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
         services.AddHttpClient(ReleaseService.RadarrHttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
         services.AddHttpClient(ReleaseService.SonarrHttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
+        services.AddHttpClient(ReleaseService.TorrentHttpName).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false }).RemoveAllLoggers();
         services.AddSingleton<SecretStore>();
         services.AddSingleton<HistoryStore>();
         services.AddSingleton<AccountData>();
@@ -54,7 +55,9 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
             () => Plugin.Instance is null ? null : System.IO.Path.Join(Plugin.Instance.DataFolderPath, "activite.json"),
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ActivityStore>>()));
         services.AddSingleton<SeerrService>();
+        services.AddSingleton<ReleaseSourceCache>();
         services.AddSingleton<ReleaseService>();
+        services.AddSingleton<ReleaseFilesService>();
         services.AddSingleton<RecoService>();
         services.AddSingleton<CalibrationService>();
         services.AddSingleton<Notifier>();

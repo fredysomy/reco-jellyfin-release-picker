@@ -152,6 +152,8 @@ var F = [
     // ---- Release picker
     ['RadarrUrl', 'Radarr URL', 'text', 'Address the Jellyfin server uses to reach Radarr, e.g. http://radarr:7878 on a Docker network.', 0, 0, 0, 'radarr', 'c'],
     ['SonarrUrl', 'Sonarr URL', 'text', 'Address the Jellyfin server uses to reach Sonarr, e.g. http://sonarr:8989 on a Docker network.', 0, 0, 0, 'sonarr', 'c'],
+    ['ProwlarrUrl', 'Prowlarr URL', 'text', 'Address the Jellyfin server uses to reach Prowlarr, e.g. http://prowlarr:9696 on a Docker network. Download links pointing to the prowlarr host are rewritten to this address for torrent file listings.', 0, 0, 0, 'torrentmeta', 'c'],
+    ['TorrentMetaUrl', 'Torrent files helper URL', 'text', 'Address the Jellyfin server uses to reach the torrent metadata helper that lists the files of a torrent when the indexer does not return the .torrent file or a magnet link. Empty = helper disabled.', 0, 0, 0, 'torrentmeta', 'c'],
 
     // ---- Extended mode
     ['ExtendedEnabled', 'Enable extended mode', 'bool', 'Also recommends titles missing from the library. The account\'s parental control is respected, with Jellyfin\'s rules (classification of the chosen country, unrated titles and blocked tags according to the account).', 0, 0, 0, 'ext', 'c'],

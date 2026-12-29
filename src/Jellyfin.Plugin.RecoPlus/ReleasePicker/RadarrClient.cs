@@ -10,9 +10,12 @@ namespace Jellyfin.Plugin.RecoPlus.ReleasePicker;
 /// <summary>Radarr API v3 client for the release picker.</summary>
 public sealed class RadarrClient : ArrClient
 {
-    public RadarrClient(HttpClient http, string baseUrl, string apiKey)
+    private readonly ReleaseSourceCache? _sources;
+
+    public RadarrClient(HttpClient http, string baseUrl, string apiKey, ReleaseSourceCache? sources = null)
         : base(http, baseUrl, apiKey, "Radarr")
     {
+        _sources = sources;
     }
 
     /// <summary>Every movie known to Radarr, missing files first then newest added first.</summary>
@@ -28,7 +31,9 @@ public sealed class RadarrClient : ArrClient
         }
 
         var path = string.Create(CultureInfo.InvariantCulture, $"api/v3/release?movieId={movieId}");
-        return ReleaseMapper.Releases(await GetJsonAsync(path, ct).ConfigureAwait(false));
+        var releases = ReleaseMapper.Releases(await GetJsonAsync(path, ct).ConfigureAwait(false));
+        _sources?.Remember(releases);
+        return releases;
     }
 
     /// <summary>Grabs a release from the search cache by its guid and indexer identifier.</summary>

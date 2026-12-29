@@ -9,6 +9,24 @@ pre-releases.
 
 ## [Unreleased]
 
+## [1.8.9] - 2026-12-30
+
+Jellyfin 12.2 to 12.4. Release picker Details and torrent file listings for movies and series.
+
+### Added
+- Details drawer and Files drawer in the release picker for movies and series, matching the Seerr picker (release,
+  quality and scoring, TV mapping or movie IDs, rejection reasons, raw JSON, torrent file list).
+- `POST /RecoPlus/Releases/Picker/Files` listing torrent files from Prowlarr download links, `.torrent` files, magnet
+  links or the torrent metadata helper.
+- Prowlarr URL and torrent files helper URL and token in Reco+ → Releases → Torrent file lists.
+- Responsive mobile release cards and full-screen details drawer on narrow screens.
+
+### Changed
+- Search results stay server-side for 15 minutes so indexer download URLs are never sent to the browser.
+
+### Fixed
+- Quality revisions with a numeric version are displayed in the release details.
+
 ## [1.8.5] - 2026-12-29
 
 Jellyfin 12.2 to 12.4. Final compatibility cleanup for the release-picker web script.
@@ -464,6 +482,7 @@ Jellyfin 12.2 and later 12.x.
 - **1.0.1** (2026-10-19) — historique lu en une seule requête légère (corrige la saturation mémoire de Jellyfin causée par les requêtes favoris par compte) ; demandes = signal de court terme, en tête seulement après une arrivée récente ; calculs visibles dans Tâches planifiées ; tests Seerr/webhook avec les valeurs saisies ; un seul bouton Enregistrer ; page réorganisée en onglets ; Jellyseerr → Seerr.
 
 [Unreleased]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...HEAD
+[1.8.9]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.8.0...v1.8.9.0
 [1.8.5]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.4.0...v1.8.5.0
 [1.8.4]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.3.0...v1.8.4.0
 [1.8.3]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.2.0...v1.8.3.0

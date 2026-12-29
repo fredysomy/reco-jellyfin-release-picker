@@ -31,7 +31,10 @@ public sealed class SecretStore
     /// <summary>Sonarr API key.</summary>
     public const string SonarrApiKey = "SonarrApiKey";
 
-    private static readonly string[] Known = { SeerrApiKey, WebhookUrl, WebhookToken, RadarrApiKey, SonarrApiKey };
+    /// <summary>Torrent metadata helper token.</summary>
+    public const string TorrentMetaToken = "TorrentMetaToken";
+
+    private static readonly string[] Known = { SeerrApiKey, WebhookUrl, WebhookToken, RadarrApiKey, SonarrApiKey, TorrentMetaToken };
 
     /// <summary>Suffix of the entry that remembers the address a secret is bound to.</summary>
     private const string BoundSuffix = "@url";
@@ -132,6 +135,7 @@ public sealed class SecretStore
             WebhookToken => Get(WebhookUrl),
             RadarrApiKey => Plugin.Instance?.Configuration.RadarrUrl,
             SonarrApiKey => Plugin.Instance?.Configuration.SonarrUrl,
+            TorrentMetaToken => Plugin.Instance?.Configuration.TorrentMetaUrl,
             _ => null,
         };
     }
@@ -143,6 +147,7 @@ public sealed class SecretStore
         WebhookToken => _cache!.TryGetValue(WebhookUrl, out var w) && !string.IsNullOrWhiteSpace(w) ? w : null,
         RadarrApiKey => Plugin.Instance?.Configuration.RadarrUrl is { Length: > 0 } u ? u : null,
         SonarrApiKey => Plugin.Instance?.Configuration.SonarrUrl is { Length: > 0 } u ? u : null,
+        TorrentMetaToken => Plugin.Instance?.Configuration.TorrentMetaUrl is { Length: > 0 } u ? u : null,
         _ => null,
     };
 

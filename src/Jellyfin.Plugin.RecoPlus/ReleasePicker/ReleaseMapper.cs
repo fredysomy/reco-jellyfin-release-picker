@@ -13,6 +13,17 @@ internal static class ArrJson
             ? Clip(v.GetString())
             : string.Empty;
 
+    internal static string RawStr(JsonElement e, string name, int max)
+    {
+        if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.String)
+        {
+            return string.Empty;
+        }
+
+        var x = (v.GetString() ?? string.Empty).Trim();
+        return x.Length <= max ? x : x[..max];
+    }
+
     internal static int Int(JsonElement e, string name)
         => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : 0;
 
@@ -27,6 +38,11 @@ internal static class ArrJson
 
     internal static bool Bool(JsonElement e, string name)
         => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
+
+    internal static bool? NBool(JsonElement e, string name)
+        => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && (v.ValueKind == JsonValueKind.True || v.ValueKind == JsonValueKind.False)
+            ? v.GetBoolean()
+            : null;
 
     internal static IEnumerable<JsonElement> Arr(JsonElement e, string name)
         => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array
@@ -133,6 +149,8 @@ internal static class ReleaseMapper
         }
 
         var quality = Quality(r);
+        var q = ArrJson.Obj(r, "quality");
+        var revision = MappingRevision(ArrJson.Obj(q, "revision"));
         return new ReleaseEntry
         {
             Guid = guid,
@@ -143,14 +161,92 @@ internal static class ReleaseMapper
             Seeders = ArrJson.NInt(r, "seeders"),
             Leechers = ArrJson.NInt(r, "leechers"),
             Quality = quality.Length > 0 ? quality : null,
-            Languages = ArrJson.Arr(r, "languages").Select(l => ArrJson.Str(l, "name")).Where(x => x.Length > 0).Distinct(StringComparer.Ordinal).Take(100).ToList(),
+            QualityRevision = revision,
+            Languages = Names(r, "languages"),
             AgeDays = ArrJson.NDbl(r, "age"),
+            PublishDate = Optional(r, "publishDate"),
+            ReleaseGroup = Optional(r, "releaseGroup"),
             Protocol = ArrJson.Str(r, "protocol") is { Length: > 0 } p ? p : null,
-            Rejections = ArrJson.Arr(r, "rejections").Select(x => x.ValueKind == JsonValueKind.String ? ArrJson.Clip(x.GetString()) : string.Empty).Where(x => x.Length > 0).Take(100).ToList(),
+            CustomFormats = Names(r, "customFormats"),
+            CustomFormatScore = ArrJson.NInt(r, "customFormatScore"),
+            Rejections = Strings(r, "rejections"),
+            Rejected = ArrJson.Bool(r, "rejected"),
+            Approved = ArrJson.NBool(r, "approved"),
+            TemporarilyRejected = ArrJson.Bool(r, "temporarilyRejected"),
+            IndexerFlags = Names(r, "indexerFlags"),
+            InfoUrl = Optional(r, "infoUrl"),
+            CommentUrl = Optional(r, "commentUrl"),
+            DownloadAllowed = ArrJson.NBool(r, "downloadAllowed"),
+            SeriesTitle = Optional(r, "seriesTitle"),
+            TvdbId = ArrJson.NInt(r, "tvdbId"),
             SeasonNumber = ArrJson.NInt(r, "seasonNumber"),
+            EpisodeNumbers = Ints(r, "episodeNumbers"),
+            FullSeason = ArrJson.NBool(r, "fullSeason"),
             MappedSeasonNumber = ArrJson.NInt(r, "mappedSeasonNumber"),
+            MappedEpisodeNumbers = Ints(r, "mappedEpisodeNumbers"),
+            MappedEpisodeInfo = MappedEpisodes(r),
+            SceneMapping = SceneMapping(r),
+            AbsoluteEpisodeNumbers = Ints(r, "absoluteEpisodeNumbers"),
+            IsAbsoluteNumbering = ArrJson.Bool(r, "isAbsoluteNumbering"),
+            EpisodeRequested = ArrJson.NBool(r, "episodeRequested"),
+            TmdbId = ArrJson.NInt(r, "tmdbId"),
+            ImdbId = Optional(r, "imdbId"),
+            DownloadUrl = RawUrl(r, "downloadUrl"),
+            MagnetUrl = RawUrl(r, "magnetUrl"),
+            InfoHash = RawUrl(r, "infoHash"),
         };
     }
+
+    private static QualityRevisionEntry? MappingRevision(JsonElement revision)
+    {
+        if (revision.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var version = ArrJson.Str(revision, "version");
+        if (version.Length == 0 && revision.TryGetProperty("version", out var raw) && raw.ValueKind == JsonValueKind.Number)
+        {
+            version = ArrJson.Clip(raw.GetRawText());
+        }
+
+        return new QualityRevisionEntry
+        {
+            Version = version.Length > 0 ? version : null,
+            IsRepack = ArrJson.Bool(revision, "isRepack"),
+            Real = ArrJson.Bool(revision, "real"),
+        };
+    }
+
+    private static string? Optional(JsonElement e, string name)
+        => ArrJson.Str(e, name) is { Length: > 0 } s ? s : null;
+
+    private static string? RawUrl(JsonElement e, string name)
+        => ArrJson.RawStr(e, name, 8192) is { Length: > 0 } s ? s : null;
+
+    private static List<string> Names(JsonElement e, string name)
+        => ArrJson.Arr(e, name)
+            .Select(x => x.ValueKind == JsonValueKind.String ? ArrJson.Clip(x.GetString()) : x.ValueKind == JsonValueKind.Object ? ArrJson.Str(x, "name") : string.Empty)
+            .Where(x => x.Length > 0).Distinct(StringComparer.Ordinal).Take(100).ToList();
+
+    private static List<string> Strings(JsonElement e, string name)
+        => ArrJson.Arr(e, name).Select(x => x.ValueKind == JsonValueKind.String ? ArrJson.Clip(x.GetString()) : string.Empty).Where(x => x.Length > 0).Take(100).ToList();
+
+    private static List<int> Ints(JsonElement e, string name)
+        => ArrJson.Arr(e, name).Where(x => x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out _)).Select(x => x.GetInt32()).Take(500).ToList();
+
+    private static List<MappedEpisodeEntry> MappedEpisodes(JsonElement e)
+        => ArrJson.Arr(e, "mappedEpisodeInfo").Where(x => x.ValueKind == JsonValueKind.Object).Take(500).Select(x => new MappedEpisodeEntry
+        {
+            SeasonNumber = ArrJson.NInt(x, "seasonNumber"),
+            EpisodeNumber = ArrJson.NInt(x, "episodeNumber"),
+            Title = Optional(x, "title"),
+        }).ToList();
+
+    private static JsonElement? SceneMapping(JsonElement e)
+        => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("sceneMapping", out var v) && v.ValueKind is JsonValueKind.Object or JsonValueKind.Array
+            ? v.Clone()
+            : null;
 
     private static string Quality(JsonElement r)
     {

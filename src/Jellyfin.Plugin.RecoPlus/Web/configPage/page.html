@@ -511,6 +511,20 @@
                         <div class="rp-result" id="rpSonarrTestResult"></div>
                     </div>
                     <div class="rp-box">
+                        <h3>Torrent file lists</h3>
+                        <p>Optional: lists the files inside torrent releases (Details and Files buttons) for movies and series. Prowlarr download links are resolved from the Jellyfin server, then the torrent metadata helper is used when the .torrent file or magnet link is not enough; its token is stored separately (file with 600 permissions), never returned by the API, and bound to this URL.</p>
+                        <div class="rp-grid" data-fields="torrentmeta"></div>
+                        <div class="rp-field">
+                            <div class="inputContainer">
+                                <label class="inputLabel" for="rpTorrentMetaToken">Torrent files helper token — <span id="rpTorrentMetaTokenState" class="mute">…</span></label>
+                                <input is="emby-input" type="password" id="rpTorrentMetaToken" autocomplete="new-password" placeholder="leave empty to keep the saved key">
+                            </div>
+                        </div>
+                        <div class="rp-row">
+                            <button is="emby-button" type="button" class="raised" id="rpTorrentMetaTokenClear"><span>Clear the saved key</span></button>
+                        </div>
+                    </div>
+                    <div class="rp-box">
                         <h3>Release picker</h3>
                         <p>Pick a movie or a series, search indexers and grab the release you want; Radarr and Sonarr track the download and import it as usual. Rejected releases are flagged before you grab one.</p>
                         <p class="rp-result mute" id="rpRelStatus" role="status"></p>

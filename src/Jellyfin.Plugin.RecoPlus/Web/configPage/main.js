@@ -113,11 +113,11 @@ function wire() {
     $('#rpForm').addEventListener('submit', function (ev) {
         ev.preventDefault();
         Dashboard.showLoadingMsg();
-        var secrets = [['SeerrApiKey', '#rpSeerrKey'], ['WebhookUrl', '#rpHookUrl'], ['WebhookToken', '#rpHookToken'], ['RadarrApiKey', '#rpRadarrKey'], ['SonarrApiKey', '#rpSonarrKey']]
+        var secrets = [['SeerrApiKey', '#rpSeerrKey'], ['WebhookUrl', '#rpHookUrl'], ['WebhookToken', '#rpHookToken'], ['RadarrApiKey', '#rpRadarrKey'], ['SonarrApiKey', '#rpSonarrKey'], ['TorrentMetaToken', '#rpTorrentMetaToken']]
             .filter(function (p) { return $(p[1]).value; });
         var chain = Promise.resolve();
         // the Seerr, Radarr and Sonarr keys and the webhook token are bound to the address typed with them (never sent to another one)
-        var forUrl = { SeerrApiKey: '#rp_c_SeerrUrl', WebhookToken: '#rpHookUrl', RadarrApiKey: '#rp_c_RadarrUrl', SonarrApiKey: '#rp_c_SonarrUrl' };
+        var forUrl = { SeerrApiKey: '#rp_c_SeerrUrl', WebhookToken: '#rpHookUrl', RadarrApiKey: '#rp_c_RadarrUrl', SonarrApiKey: '#rp_c_SonarrUrl', TorrentMetaToken: '#rp_c_TorrentMetaUrl' };
         secrets.forEach(function (p) { chain = chain.then(function () { return api('POST', 'Secret', { Name: p[0], Value: $(p[1]).value, For: forUrl[p[0]] ? $(forUrl[p[0]]).value : '' }); }); });
         chain.then(function () { return ApiClient.getPluginConfiguration(pluginId); })
             .then(function (cfg) { langBefore = cfg.Language || 'System'; read(cfg); setLastCfg(cfg); return ApiClient.updatePluginConfiguration(pluginId, cfg); })

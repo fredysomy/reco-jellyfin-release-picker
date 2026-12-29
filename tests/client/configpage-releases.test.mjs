@@ -4,7 +4,10 @@ import { test, wait, finish } from './harness.mjs';
 import { open, cfg, FR, DE, ES, submit } from './configpage.harness.mjs';
 
 const EN = { '/RecoPlus/I18n': { lang: 'en', dict: {} } };
-const baseCfg = { ...cfg, Language: 'English', RadarrUrl: 'http://radarr:7878', SonarrUrl: 'http://sonarr:8989' };
+const baseCfg = {
+    ...cfg, Language: 'English', RadarrUrl: 'http://radarr:7878', SonarrUrl: 'http://sonarr:8989',
+    ProwlarrUrl: 'http://prowlarr:9696', TorrentMetaUrl: 'http://release-picker:8080',
+};
 const query = (o) => new URL(o.url, 'http://test').searchParams;
 const bodyOf = (o) => (o.data ? JSON.parse(o.data) : null);
 const fire = (d, e, type) => e.dispatchEvent(new d.defaultView.Event(type, { bubbles: true }));
@@ -12,6 +15,7 @@ const fire = (d, e, type) => e.dispatchEvent(new d.defaultView.Event(type, { bub
 const STATUS = {
     radarr: { url: 'http://radarr:7878', apiKey: 'set (…1234)' },
     sonarr: { url: 'http://sonarr:8989', apiKey: 'not set' },
+    torrentMeta: { url: 'http://release-picker:8080', apiKey: 'set (…9999)' },
 };
 const MOVIES = [
     { id: 1, title: 'Dune', year: 2021, hasFile: false, file: null, size: 0, added: '2026-12-01T00:00:00Z' },
@@ -61,7 +65,7 @@ await test('releases tab: before Preview, Save bar shown, lists loaded lazily on
     await wait(30);
     const tabs = [...d.querySelectorAll('.rp-tab')].map((b) => b.getAttribute('data-tab'));
     assert.ok(tabs.indexOf('releases') >= 0 && tabs.indexOf('releases') === tabs.indexOf('apercu') - 1, tabs.join());
-    assert.equal(d.querySelectorAll('#rpForm .rp-pane[data-pane="releases"] .rp-box').length, 3);
+    assert.equal(d.querySelectorAll('#rpForm .rp-pane[data-pane="releases"] .rp-box').length, 4);
     assert.ok(!calls.some((u) => u.startsWith('/RecoPlus/Releases/Radarr/Movies')), 'not fetched before the tab is opened');
     d.querySelector('.rp-tab[data-tab="releases"]').click();
     await wait(30);
@@ -83,43 +87,56 @@ await test('releases tab: before Preview, Save bar shown, lists loaded lazily on
 
 await test('connection fields: URLs round-trip, keys saved bound to their own URL and never prefilled, status refreshed', async () => {
     const secretPosts = [];
-    const states = { Radarr: 'not set', Sonarr: 'not set' };
+    const states = { Radarr: 'not set', Sonarr: 'not set', TorrentMeta: 'not set' };
     const { d, saved, calls } = await open(baseCfg, {
         ...EN,
         '/RecoPlus/Releases/Status': () => ({
             radarr: { url: 'http://radarr:7878', apiKey: states.Radarr },
             sonarr: { url: 'http://sonarr:8989', apiKey: states.Sonarr },
+            torrentMeta: { url: 'http://release-picker:8080', apiKey: states.TorrentMeta },
         }),
         '/RecoPlus/Secret': (o) => {
             const b = bodyOf(o);
             secretPosts.push(b);
-            const svc = b.Name.replace(/ApiKey$/, '');
-            if (svc === 'Radarr' || svc === 'Sonarr') { states[svc] = b.Value ? 'set (…' + b.Value.slice(-4) + ')' : 'not set'; }
+            const svc = b.Name.replace(/ApiKey$|Token$/, '');
+            if (svc === 'Radarr' || svc === 'Sonarr' || svc === 'TorrentMeta') { states[svc] = b.Value ? 'set (…' + b.Value.slice(-4) + ')' : 'not set'; }
             return { state: 'set' };
         },
     });
     await wait(30);
     assert.equal(d.getElementById('rp_c_RadarrUrl').value, 'http://radarr:7878');
     assert.equal(d.getElementById('rp_c_SonarrUrl').value, 'http://sonarr:8989');
+    assert.equal(d.getElementById('rp_c_ProwlarrUrl').value, 'http://prowlarr:9696');
+    assert.equal(d.getElementById('rp_c_TorrentMetaUrl').value, 'http://release-picker:8080');
     assert.equal(d.getElementById('rpRadarrKey').value, '', 'no saved key in the field');
+    assert.equal(d.getElementById('rpTorrentMetaToken').value, '', 'no saved token in the field');
     assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'not set');
     assert.equal(d.getElementById('rpSonarrKeyState').textContent, 'not set');
+    assert.equal(d.getElementById('rpTorrentMetaTokenState').textContent, 'not set');
     d.getElementById('rp_c_RadarrUrl').value = 'http://radarr.internal:7878';
     d.getElementById('rp_c_SonarrUrl').value = 'http://sonarr.internal:8989';
+    d.getElementById('rp_c_ProwlarrUrl').value = 'http://prowlarr.internal:9696';
+    d.getElementById('rp_c_TorrentMetaUrl').value = 'http://helper.internal:8080';
     d.getElementById('rpRadarrKey').value = 'radarr-secret-9876';
     d.getElementById('rpSonarrKey').value = 'sonarr-secret-4321';
+    d.getElementById('rpTorrentMetaToken').value = 'torrent-secret-5555';
     await submit(d);
     assert.equal(saved.length, 1);
     assert.equal(saved[0].RadarrUrl, 'http://radarr.internal:7878');
     assert.equal(saved[0].SonarrUrl, 'http://sonarr.internal:8989');
+    assert.equal(saved[0].ProwlarrUrl, 'http://prowlarr.internal:9696');
+    assert.equal(saved[0].TorrentMetaUrl, 'http://helper.internal:8080');
     assert.deepEqual(secretPosts, [
         { Name: 'RadarrApiKey', Value: 'radarr-secret-9876', For: 'http://radarr.internal:7878' },
         { Name: 'SonarrApiKey', Value: 'sonarr-secret-4321', For: 'http://sonarr.internal:8989' },
+        { Name: 'TorrentMetaToken', Value: 'torrent-secret-5555', For: 'http://helper.internal:8080' },
     ]);
     assert.equal(d.getElementById('rpRadarrKey').value, '', 'cleared after save');
     assert.equal(d.getElementById('rpSonarrKey').value, '', 'cleared after save');
+    assert.equal(d.getElementById('rpTorrentMetaToken').value, '', 'token cleared after save');
     assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'set (…9876)');
     assert.equal(d.getElementById('rpSonarrKeyState').textContent, 'set (…4321)');
+    assert.equal(d.getElementById('rpTorrentMetaTokenState').textContent, 'set (…5555)');
     const statusCall = calls.filter((u) => u.startsWith('/RecoPlus/Releases/Status')).length;
     assert.ok(statusCall >= 2, 'state refreshed after save');
 });
@@ -128,10 +145,11 @@ await test('connection test: sends the typed URL and key, shows the server answe
     const posts = [];
     let statusCalls = 0;
     let state = 'set (…1234)';
+    let tokenState = 'set (…5555)';
     const asked = [];
     const { d, w, calls } = await open(baseCfg, {
         ...EN,
-        '/RecoPlus/Releases/Status': () => { statusCalls++; return { radarr: { url: baseCfg.RadarrUrl, apiKey: state }, sonarr: { url: baseCfg.SonarrUrl, apiKey: 'not set' } }; },
+        '/RecoPlus/Releases/Status': () => { statusCalls++; return { radarr: { url: baseCfg.RadarrUrl, apiKey: state }, sonarr: { url: baseCfg.SonarrUrl, apiKey: 'not set' }, torrentMeta: { url: baseCfg.TorrentMetaUrl, apiKey: tokenState } }; },
         '/RecoPlus/Releases/Radarr/Test': (o) => {
             posts.push({ path: 'radarr', body: bodyOf(o) });
             return { ok: true, message: 'connected to Radarr v5.14.1' };
@@ -144,6 +162,7 @@ await test('connection test: sends the typed URL and key, shows the server answe
             const b = bodyOf(o);
             posts.push({ path: 'secret', body: b });
             if (b.Name === 'RadarrApiKey' && b.Value === '') { state = 'not set'; }
+            if (b.Name === 'TorrentMetaToken' && b.Value === '') { tokenState = 'not set'; }
             return { state: 'set' };
         },
     });
@@ -179,6 +198,17 @@ await test('connection test: sends the typed URL and key, shows the server answe
     assert.deepEqual(cleared.body, { Name: 'RadarrApiKey', Value: '' });
     assert.ok(statusCalls > before, 'status asked again after clearing');
     assert.equal(d.getElementById('rpRadarrKeyState').textContent, 'not set');
+    // the torrent files helper token asks too, then erases and refreshes
+    w.confirm = (m) => { asked.push(m); return false; };
+    d.getElementById('rpTorrentMetaTokenClear').click();
+    await wait(20);
+    assert.equal(asked.at(-1), 'Clear the saved torrent files token?');
+    assert.ok(!posts.some((p) => p.path === 'secret' && p.body.Name === 'TorrentMetaToken'));
+    w.confirm = () => true;
+    d.getElementById('rpTorrentMetaTokenClear').click();
+    await wait(30);
+    assert.deepEqual(posts.find((p) => p.path === 'secret' && p.body.Name === 'TorrentMetaToken').body, { Name: 'TorrentMetaToken', Value: '' });
+    assert.equal(d.getElementById('rpTorrentMetaTokenState').textContent, 'not set');
     // a network failure of the test call is reported in the result area
     const { d: d2, w: w2 } = await open(baseCfg, { ...EN, ...releaseRoutes({ '/RecoPlus/Releases/Radarr/Test': () => Promise.reject(new Error('down')) }) });
     await wait(30);
@@ -424,7 +454,7 @@ await test('translations: the picker speaks the page\'s language (French page, G
     assert.equal(fr.d.querySelector('.rp-tab[data-tab="releases"]').textContent, FR['Releases']);
     assert.equal(fr.d.getElementById('rpRelHeading').textContent, FR['Pick a movie on the left']);
     const boxes = [...fr.d.querySelectorAll('.rp-pane[data-pane="releases"] .rp-box h3')].map((x) => x.textContent);
-    assert.deepEqual(boxes, [FR['Radarr connection'], FR['Sonarr connection'], FR['Release picker']]);
+    assert.deepEqual(boxes, [FR['Radarr connection'], FR['Sonarr connection'], FR['Torrent file lists'], FR['Release picker']]);
     fr.w.confirm = (m) => { asked.push(m); return false; };
     fr.d.querySelector('.rp-tab[data-tab="releases"]').click();
     await wait(30);
@@ -442,7 +472,8 @@ await test('translations: the picker speaks the page\'s language (French page, G
     const pickerKeys = ['Releases', 'Radarr connection', 'Sonarr connection', 'Release picker', 'Pick a movie on the left', 'Pick a series on the left',
         'Season', 'Episode', 'Search', 'Whole season', 'Specials', 'Season {0}', 'Episode {0}', 'Episode {0}: {1}', 'No movies in Radarr.',
         'No series in Sonarr.', 'Missing', 'Have: {0}', '{0} / {1} episodes', 'Grab', 'Grab this release through {0}?', '{0} rejected this release:',
-        'Grab anyway?', 'Sending…', 'Sent ✓', '{0} refused: {1}', 'Clear the saved Radarr key?', 'Clear the saved Sonarr key?'];
+        'Grab anyway?', 'Sending…', 'Sent ✓', '{0} refused: {1}', 'Clear the saved Radarr key?', 'Clear the saved Sonarr key?',
+        'Clear the saved torrent files token?'];
     for (const [lang, dict] of [['fr', FR], ['de', DE], ['es', ES]]) {
         assert.deepEqual(pickerKeys.filter((k) => !dict[k]), [], lang);
     }

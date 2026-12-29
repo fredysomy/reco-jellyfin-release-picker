@@ -10,9 +10,12 @@ namespace Jellyfin.Plugin.RecoPlus.ReleasePicker;
 /// <summary>Sonarr API v3 client for the release picker.</summary>
 public sealed class SonarrClient : ArrClient
 {
-    public SonarrClient(HttpClient http, string baseUrl, string apiKey)
+    private readonly ReleaseSourceCache? _sources;
+
+    public SonarrClient(HttpClient http, string baseUrl, string apiKey, ReleaseSourceCache? sources = null)
         : base(http, baseUrl, apiKey, "Sonarr")
     {
+        _sources = sources;
     }
 
     /// <summary>Every series known to Sonarr, without files first then newest added first.</summary>
@@ -56,7 +59,17 @@ public sealed class SonarrClient : ArrClient
 
         var path = string.Create(CultureInfo.InvariantCulture, $"api/v3/release?seriesId={seriesId}&seasonNumber={seasonNumber}")
             + (episodeNumber is int ep ? string.Create(CultureInfo.InvariantCulture, $"&episodeNumber={ep}") : string.Empty);
-        return ReleaseMapper.Releases(await GetJsonAsync(path, ct).ConfigureAwait(false));
+        var releases = ReleaseMapper.Releases(await GetJsonAsync(path, ct).ConfigureAwait(false));
+        foreach (var release in releases)
+        {
+            if (release.Seasons.Count == 0)
+            {
+                release.Seasons.Add(seasonNumber);
+            }
+        }
+
+        _sources?.Remember(releases);
+        return releases;
     }
 
     /// <summary>Grabs a release from the search cache by its guid and indexer identifier.</summary>
