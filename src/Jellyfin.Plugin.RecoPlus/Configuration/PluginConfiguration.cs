@@ -547,7 +547,7 @@ public sealed partial class PluginConfiguration : BasePluginConfiguration
     public bool ExtendedByLanguage { get; set; } = true;
 
     /// <summary>Languages: minimum share (in %) of the liked titles.</summary>
-    public int ExtendedLanguageMinShare { get; set; } = 15;
+    public int ExtendedLanguageMinShare { get; set; } = 5;
 
     /// <summary>Source: crossings of the strongest leads (genre × theme, genre × original language).</summary>
     public bool ExtendedCrossings { get; set; } = true;

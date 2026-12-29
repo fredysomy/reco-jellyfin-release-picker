@@ -57,6 +57,7 @@ public static class Exploration
         ["ja"] = "Japanese", ["ko"] = "Korean", ["zh"] = "Chinese", ["cn"] = "Cantonese", ["fr"] = "French", ["en"] = "English",
         ["es"] = "Spanish", ["it"] = "Italian", ["de"] = "German", ["pt"] = "Portuguese", ["hi"] = "Hindi", ["ru"] = "Russian",
         ["sv"] = "Swedish", ["da"] = "Danish", ["no"] = "Norwegian", ["pl"] = "Polish", ["tr"] = "Turkish", ["th"] = "Thai",
+        ["ml"] = "Malayalam",
     };
 
     /// <summary>Stable fingerprint of a string (64-bit FNV-1a; string.GetHashCode changes at each start).</summary>

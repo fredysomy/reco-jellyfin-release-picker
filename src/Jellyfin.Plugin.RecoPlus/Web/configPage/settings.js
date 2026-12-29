@@ -99,7 +99,7 @@ var F = [
     ['FeatWriter', 'Writers', 'factor', 'Weight of writers in similarity.', 0, 0, 3, 'contentadv', 'e', '0,6', 0.6],
     ['FeatCreator', 'Creators (series)', 'factor', 'Weight of series creators in similarity.', 0, 0, 3, 'contentadv', 'e', '1', 1],
     ['FeatDecade', 'Decade', 'factor', 'Weight of the release decade in similarity.', 0, 0, 3, 'contentadv', 'e', '0,5', 0.5],
-    ['FeatLanguage', 'Original language', 'factor', 'Weight of the original language (TMDb) in the similarity: separates a Japanese-language anime from a French series. Not to be confused with the “Title origin” factor (Engine tab, on), which favors the languages familiar to the account. Off by default: not evaluated — Calibration can propose it.', 0, 0, 3, 'contentadv', 'e', 'off (×1 = 0.5)', 0.5],
+    ['FeatLanguage', 'Original language', 'factor', 'Weight of the original language (TMDb) in the similarity: keeps Malayalam, English, Hindi and other languages from being mixed when the account watches them. Not to be confused with the “Title origin” factor.', 0.8, 0, 3, 'contentadv', 'e', '×1 = 0.5', 0.5],
     ['FeatCountry', 'Production countries', 'factor', 'Weight of the production countries (first 3) in the similarity. Not to be confused with the “Title origin” factor (Engine tab, on), which favors the countries familiar to the account. Off by default: not evaluated — Calibration can propose it.', 0, 0, 3, 'contentadv', 'e', 'off (×1 = 0.3)', 0.3],
     ['FeatKind', 'Movie or series', 'factor', 'Weight of the type: stronger, movies are rather recommended to those who watch movies and series to those who watch series.', 0, 0, 3, 'contentadv', 'e', '0,6', 0.6],
 
@@ -174,7 +174,7 @@ var F = [
     ['ExtendedPeople', 'Creators explored', 'int', 'Filmographies read (directing, creation, writing; not acting roles).', 1, 0, 50, 'xs_peopleadv', 'c', '10'],
     ['ExtendedStudioMinTitles', 'Studios: present in at least … liked titles', 'int', 'Studios for movies, networks for series.', 1, 1, 50, 'xs_studioadv', 'c', '3'],
     ['ExtendedStudios', 'Studios explored', 'int', 'Per kind (movies, series).', 1, 0, 30, 'xs_studioadv', 'c', '5'],
-    ['ExtendedLanguageMinShare', 'Languages: minimum share of liked titles', 'pct', 'An original language is only explored if it weighs at least this share of liked titles (e.g. Japanese for lots of anime).', 1, 1, 100, 'xs_langadv', 'c', '15'],
+    ['ExtendedLanguageMinShare', 'Languages: minimum share of liked titles', 'pct', 'An original language is explored when it reaches this share of liked titles. Lower values include smaller Malayalam, English, Hindi and other language preferences.', 5, 1, 100, 'xs_langadv', 'c', '5'],
     ['ExtendedCrossingsMax', 'Crossings explored', 'int', 'Per kind (movies, series): the N strongest genre × theme or genre × original language pairs in liked titles. Narrower lists: half the minimum votes is enough.', 1, 0, 30, 'xs_crossadv', 'c', '6'],
     ['ExtendedGemMinRating', 'Hidden gems: minimum TMDb rating', 'num', 'Higher than for the other sources: with few votes, a rating is less reliable.', 0.1, 0, 10, 'xs_gemsadv', 'c', '7,8'],
     ['ExtendedMinRuntime', 'Any title found: minimum movie length (minutes)', 'int', 'Shorter movies (short films) are not suggested outside the library, current lists included. Unknown length: kept. 0 = no limit.', 5, 0, 600, 'xfilt', 'c', '40'],

@@ -175,7 +175,7 @@ public sealed class EngineSettings
     public double FeatCountry { get; set; }
 
     /// <summary>Weight of the original language (0 = ignored).</summary>
-    public double FeatLanguage { get; set; }
+    public double FeatLanguage { get; set; } = 0.8;
 
     /// <summary>Actors taken into account (first in the credits).</summary>
     public int Actors { get; set; } = 8;

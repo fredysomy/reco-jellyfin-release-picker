@@ -219,12 +219,13 @@
                 + '&seasonNumber=' + encodeURIComponent(season || 0) + (episode ? '&episodeNumber=' + encodeURIComponent(episode) : '');
             releaseApi(q).then(function (rows) { render(Array.isArray(rows) ? rows : [], target); }, function () { message('Search failed.', true); });
         }
-        function showTarget(target) {
+        function showTarget(target, autoSearch) {
             controls.textContent = '';
             if (mediaType === 'movie') {
                 var b = document.createElement('button'); b.type = 'button'; b.className = 'raised emby-button'; b.textContent = 'Search releases';
                 b.addEventListener('click', function () { search(target, 0, null); }); controls.appendChild(b);
                 message('Found in Radarr: ' + target.title + '.');
+                if (autoSearch) { search(target, 0, null); }
                 return;
             }
             var season = document.createElement('select'); season.className = 'emby-select';
@@ -244,7 +245,7 @@
             return releaseApi('Releases/Picker/Lookup?mediaType=' + encodeURIComponent(mediaType) + '&tmdbId=' + encodeURIComponent(tmdbId));
         }
         function waitForArr(attempt) {
-            lookup().then(showTarget, function () {
+            lookup().then(function (target) { showTarget(target, true); }, function () {
                 if (attempt >= 15) {
                     controls.textContent = '';
                     message('Added/requested. Radarr or Sonarr is still preparing it; try again shortly.');

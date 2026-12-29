@@ -9,6 +9,23 @@ pre-releases.
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-29
+
+Jellyfin 12.2 to 12.4. Language-aware recommendations and the Seerr release picker update.
+
+### Added
+- Original language now influences recommendation ranking, with Malayalam, English, Hindi and other common languages
+  recognized by the exploration sources.
+- Missing Radarr/Sonarr titles are added as unmonitored before release search, so they do not automatically download.
+
+### Changed
+- Language exploration now includes languages present in at least 5% of liked titles instead of requiring 15%.
+- The release picker searches movie releases automatically after adding the title; TV shows retain season and episode
+  selection.
+
+### Upgrading
+- Settings are kept. Run Reco+ → Status → Recompute now after updating so the language-aware ranking is recalculated.
+
 ## [1.8.1] - 2026-12-20
 
 Jellyfin 12.2 to 12.4. A fix for the settings page after the update to 1.8.0. Sorry for the trouble: on some servers,

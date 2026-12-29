@@ -10,7 +10,7 @@ namespace RecoPlus.Tests;
 public class SignalTests
 {
     private const double Now = 1_790_000_000;
-    private static readonly EngineSettings S = new();
+    private static readonly EngineSettings S = new() { FeatLanguage = 0 };
 
     private static Interaction Series(int eps, double idleDays = 1) => new()
     {

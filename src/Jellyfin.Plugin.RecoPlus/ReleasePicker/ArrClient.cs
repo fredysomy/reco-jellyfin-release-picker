@@ -90,6 +90,9 @@ public abstract class ArrClient
     protected Task PostJsonAsync(string path, object payload, CancellationToken ct)
         => SendAsync(HttpMethod.Post, path, payload, ct);
 
+    protected Task PutJsonAsync(string path, object payload, CancellationToken ct)
+        => SendAsync(HttpMethod.Put, path, payload, ct);
+
     private async Task<string> SendAsync(HttpMethod method, string path, object? payload, CancellationToken ct)
     {
         using var req = new HttpRequestMessage(method, new Uri(_base, path.TrimStart('/')));

@@ -62,4 +62,8 @@ public sealed class SonarrClient : ArrClient
     /// <summary>Grabs a release from the search cache by its guid and indexer identifier.</summary>
     public Task GrabAsync(string guid, int indexerId, CancellationToken ct)
         => PostJsonAsync("api/v3/release", new { guid, indexerId }, ct);
+
+    /// <summary>Disables automatic monitoring for a series while retaining it in Sonarr.</summary>
+    public Task SetMonitoredAsync(int seriesId, bool monitored, CancellationToken ct)
+        => PutJsonAsync("api/v3/series/editor", new { seriesIds = new[] { seriesId }, monitored }, ct);
 }

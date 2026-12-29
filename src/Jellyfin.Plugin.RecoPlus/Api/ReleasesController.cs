@@ -101,8 +101,18 @@ public sealed class ReleasesController : RecoControllerBase
 
         try
         {
-            var requestId = await _seerr.Client().RequestAsync(account.SeerrUserId, body.MediaType!, body.TmdbId, ct).ConfigureAwait(false);
-            return Ok(new { requested = true, requestId, message = L("requested") });
+            var requestId = 0;
+            try
+            {
+                requestId = await _seerr.Client().RequestAsync(account.SeerrUserId, body.MediaType!, body.TmdbId, ct).ConfigureAwait(false);
+            }
+            catch (SeerrException ex) when (ex.Outcome && ex.Status is HttpStatusCode.Conflict or HttpStatusCode.Accepted)
+            {
+                // The request already exists, or Seerr has nothing new to request. Continue by resolving the Arr item.
+            }
+
+            var target = await WaitAndUnmonitorAsync(body.MediaType!, body.TmdbId, ct).ConfigureAwait(false);
+            return Ok(new { requested = true, requestId, target, message = L("requested") });
         }
         catch (SeerrException ex) when (ex.Outcome)
         {
@@ -121,6 +131,31 @@ public sealed class ReleasesController : RecoControllerBase
         {
             return StatusCode(StatusCodes.Status502BadGateway, Msg("Seerr unreachable"));
         }
+    }
+
+    private async Task<dynamic?> WaitAndUnmonitorAsync(string mediaType, int tmdbId, CancellationToken ct)
+    {
+        for (var attempt = 0; attempt < 15; attempt++)
+        {
+            var target = await FindAsync(mediaType, tmdbId, ct).ConfigureAwait(false);
+            if (target is not null)
+            {
+                if (mediaType == "movie")
+                {
+                    await _releases.Radarr().SetMonitoredAsync(target.Id, false, ct).ConfigureAwait(false);
+                }
+                else
+                {
+                    await _releases.Sonarr().SetMonitoredAsync(target.Id, false, ct).ConfigureAwait(false);
+                }
+
+                return target;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(2), ct).ConfigureAwait(false);
+        }
+
+        return null;
     }
 
     /// <summary>Finds the configured Radarr or Sonarr item for a Seerr/TMDb title.</summary>
