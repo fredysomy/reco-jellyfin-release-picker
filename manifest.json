@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/fredysomy/reco-jellyfin-release-picker/main/assets/thumb.png",
     "versions": [
       {
+        "version": "1.8.9.0",
+        "changelog": "1.8.9 (Jellyfin 12.2 to 12.4): release picker Details and torrent file listings for movies and series.\n\n- Details drawer with release, quality/scoring, TV mapping or movie IDs, rejection reasons and raw JSON\n- Files drawer listing torrent contents through Prowlarr links, .torrent files, magnet links or the torrent metadata helper\n- New Prowlarr and torrent files helper settings (helper token stored bound to its URL)\n- Responsive mobile release cards and full-screen details drawer\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.9.0",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/fredysomy/reco-jellyfin-release-picker/releases/download/v1.8.9.0/RecoPlus_1.8.9.0.zip",
+        "checksum": "b3f4c8b40b4895e08582f4f648f57cd2",
+        "timestamp": "2026-12-29T20:00:57Z"
+      },
+      {
         "version": "1.8.8.0",
         "changelog": "1.8.8: request flow now shows release results without downloading.\n\n- Requests remain unmonitored\n- Releases are searched and displayed automatically after the request\n- Only pressing an individual Grab button sends a release to Radarr or Sonarr\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.8.0",
         "targetAbi": "12.2.0.0",
