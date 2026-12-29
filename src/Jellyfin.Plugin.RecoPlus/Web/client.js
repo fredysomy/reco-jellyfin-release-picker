@@ -590,7 +590,6 @@
         '.recoplus-reason{font-size:.9em;opacity:.6;margin:.25em 0 .4em}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
-
     var scheduled = false;
     new MutationObserver(function () {
         if (scheduled) { return; }

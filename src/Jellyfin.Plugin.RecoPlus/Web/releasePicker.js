@@ -64,15 +64,11 @@
     function message(text, error) { status.textContent = text; status.style.color = error ? 'var(--jf-palette-error-main, #ec6262)' : ''; }
     function option(label, value) { var o = document.createElement('option'); o.value = String(value); o.textContent = label; return o; }
     function render(rows, target) {
-        table.textContent = '';
-        if (!rows.length) { message('No releases found.'); return; }
+            table.textContent = ''; if (!rows.length) { message('No releases found.'); return; }
         message(rows.length + ' releases');
         rows.forEach(function (r) {
-            var tr = document.createElement('tr');
-            if (r.rejections && r.rejections.length) { tr.className = 'recoplus-release-rejected'; }
-            var td = document.createElement('td');
-            td.className = 'recoplus-release-title';
-            td.textContent = r.title || '';
+                var tr = document.createElement('tr'); if (r.rejections && r.rejections.length) { tr.className = 'recoplus-release-rejected'; }
+                var td = document.createElement('td'); td.className = 'recoplus-release-title'; td.textContent = r.title || '';
             if (r.quality) { td.appendChild(el('div', 'recoplus-release-muted', r.quality)); }
             (r.rejections || []).forEach(function (x) { td.appendChild(el('div', 'recoplus-release-why', '⚠ ' + x)); });
             tr.appendChild(td);
@@ -93,15 +89,13 @@
     }
     function search(target, season, episode) {
         table.textContent = ''; message('Searching indexers…');
-        var q = 'Releases/Picker/Search?mediaType=' + encodeURIComponent(mediaType) + '&tmdbId=' + encodeURIComponent(tmdbId)
-            + '&seasonNumber=' + encodeURIComponent(season || 0) + (episode ? '&episodeNumber=' + encodeURIComponent(episode) : '');
+            var q = 'Releases/Picker/Search?mediaType=' + encodeURIComponent(mediaType) + '&tmdbId=' + encodeURIComponent(tmdbId) + '&seasonNumber=' + encodeURIComponent(season || 0) + (episode ? '&episodeNumber=' + encodeURIComponent(episode) : '');
         releaseApi(q).then(function (rows) { render(Array.isArray(rows) ? rows : [], target); }, function () { message('Search failed.', true); });
     }
     function showTarget(target, autoSearch) {
         controls.textContent = '';
         if (mediaType === 'movie') {
-            var b = document.createElement('button'); b.type = 'button'; b.className = 'raised emby-button'; b.textContent = 'Search releases';
-            b.addEventListener('click', function () { search(target, 0, null); }); controls.appendChild(b);
+                var b = document.createElement('button'); b.type = 'button'; b.className = 'raised emby-button'; b.textContent = 'Search releases'; b.addEventListener('click', function () { search(target, 0, null); }); controls.appendChild(b);
             message('Found in Radarr: ' + target.title + '.');
             if (autoSearch) { search(target, 0, null); }
             return;
@@ -133,8 +127,7 @@
         });
     }
     function addAndSearch() {
-        controls.textContent = '';
-        var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
+        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
         add.disabled = true; controls.appendChild(add); message('Adding through Seerr…');
         releaseApi('Releases/Picker/Add', { type: 'POST', data: JSON.stringify({ MediaType: mediaType, TmdbId: tmdbId }), contentType: 'application/json' })
             .then(function () { message('Added/requested. Waiting for Radarr or Sonarr…'); waitForArr(0); }, function () {
@@ -142,8 +135,7 @@
             });
     }
     lookup().then(showTarget, function () {
-        controls.textContent = '';
-        var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
+        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
         add.addEventListener('click', addAndSearch); controls.appendChild(add);
         message('This title is not in Radarr or Sonarr yet.');
     });

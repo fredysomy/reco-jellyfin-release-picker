@@ -208,11 +208,7 @@ public sealed class RecoController : RecoControllerBase
     [Produces("application/javascript")]
     public ActionResult ClientScript() => EmbeddedScript("client.js");
 
-    /// <summary>Release picker script used by the Jellyfin Enhanced Seerr modal.</summary>
-    [HttpGet("releasePicker.js")]
-    [AllowAnonymous]
-    [Produces("application/javascript")]
-    public ActionResult ReleasePickerScript() => EmbeddedScript("releasePicker.js");
+    [HttpGet("releasePicker.js")] [AllowAnonymous] [Produces("application/javascript")] public ActionResult ReleasePickerScript() => EmbeddedScript("releasePicker.js");
 
     /// <summary>
     /// Components shared by the configuration page and the users page (palette, token field): code without data, loaded by
