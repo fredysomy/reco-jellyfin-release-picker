@@ -1,14 +1,7 @@
 (function () {
     'use strict';
     var releasePickerHooked = false;
-    function api() { return window.ApiClient; }
-    function je() { return window.JellyfinEnhanced; }
-    function el(tag, cls, text) {
-        var e = document.createElement(tag);
-        if (cls) { e.className = cls; }
-        if (text !== undefined) { e.textContent = text; }
-        return e;
-    }
+    var api = function () { return window.ApiClient; }, je = function () { return window.JellyfinEnhanced; }, el = window.__recoPlusCreate;
 
     // ---- Release picker in Jellyfin Enhanced's Seerr More Info modal
 
@@ -153,7 +146,8 @@
 
     function installReleasePicker() {
         var j = je();
-        if (releasePickerHooked || !j || !j.jellyseerrMoreInfo || typeof j.jellyseerrMoreInfo.open !== 'function') { return; }
+        if (releasePickerHooked || !j || !j.jellyseerrMoreInfo || typeof j.jellyseerrMoreInfo.open !== 'function'
+            || j.jellyseerrMoreInfo.open.jeLazyGroup) { return; }
         var original = j.jellyseerrMoreInfo.open;
         j.jellyseerrMoreInfo.open = function (tmdbId, mediaType) {
             var result = original.apply(this, arguments);
@@ -167,6 +161,7 @@
     var releasePickerTimer = setInterval(function () {
         if (releasePickerHooked) { clearInterval(releasePickerTimer); return; }
         var j = je();
-        if (j && j.jellyseerrMoreInfo && typeof j.jellyseerrMoreInfo.open === 'function') { installReleasePicker(); }
+        if (j && j.jellyseerrMoreInfo && typeof j.jellyseerrMoreInfo.open === 'function'
+            && !j.jellyseerrMoreInfo.open.jeLazyGroup) { installReleasePicker(); }
     }, 250);
 })();
