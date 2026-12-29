@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/fredysomy/reco-jellyfin-release-picker/main/assets/thumb.png",
     "versions": [
       {
+        "version": "1.8.5.0",
+        "changelog": "1.8.5 (Jellyfin 12.2 to 12.4): language-aware recommendations and the Seerr release picker update.\n\n- Original language now influences recommendation ranking\n- Malayalam, English, Hindi and other common languages are recognized\n- Smaller language preferences are explored from 5% of liked titles\n- Missing Radarr/Sonarr titles are added unmonitored before release search\n- Updated translated settings descriptions\n- Release picker script is separated from the home-screen script for compatibility\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.5.0",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/fredysomy/reco-jellyfin-release-picker/releases/download/v1.8.5.0/RecoPlus_1.8.5.0.zip",
+        "checksum": "22860139f093a796bc38304d0b485e84",
+        "timestamp": "2026-12-29T14:32:00Z"
+      },
+      {
         "version": "1.8.1.0",
         "changelog": "1.8.1 (Jellyfin 12.2 to 12.4): a fix for the settings page after the update to 1.8.0.\n\nSorry for the trouble: after updating to 1.8.0, the settings page could show its texts without any setting when the browser or a proxy in front of Jellyfin still kept a file of 1.7.\n\n- The settings page now always loads the components of its own version\n- If it is still given another version, it says so and tells what to do\n\nSettings are kept. Release notes: https://github.com/crocodile13/jellyfin-plugin-recoplus/releases/tag/v1.8.1.0",
         "targetAbi": "12.2.0.0",
