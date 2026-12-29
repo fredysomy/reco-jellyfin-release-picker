@@ -110,7 +110,7 @@
         return releaseApi('Releases/Picker/Lookup?mediaType=' + encodeURIComponent(mediaType) + '&tmdbId=' + encodeURIComponent(tmdbId));
     }
     function waitForArr(attempt) {
-        lookup().then(function (target) { showTarget(target, true); }, function () {
+        lookup().then(function (target) { showTarget(target, false); }, function () {
             if (attempt >= 15) {
                 controls.textContent = '';
                 message('Added/requested. Radarr or Sonarr is still preparing it; try again shortly.');
@@ -119,17 +119,17 @@
             setTimeout(function () { waitForArr(attempt + 1); }, 2000);
         });
     }
-    function addAndSearch() {
-        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
+    function addAndWait() {
+        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Request without downloading';
         add.disabled = true; controls.appendChild(add); message('Adding through Seerr…');
         releaseApi('Releases/Picker/Add', { type: 'POST', data: JSON.stringify({ MediaType: mediaType, TmdbId: tmdbId }), contentType: 'application/json' })
-            .then(function () { message('Added/requested. Waiting for Radarr or Sonarr…'); waitForArr(0); }, function () {
+            .then(function () { message('Added/requested unmonitored. Waiting for Radarr or Sonarr…'); waitForArr(0); }, function () {
                 add.disabled = false; message('Could not add this title through Seerr.', true);
             });
     }
     lookup().then(showTarget, function () {
-        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Add to Radarr/Sonarr and search';
-        add.addEventListener('click', addAndSearch); controls.appendChild(add);
+        controls.textContent = ''; var add = document.createElement('button'); add.type = 'button'; add.className = 'raised emby-button'; add.textContent = 'Request without downloading';
+        add.addEventListener('click', addAndWait); controls.appendChild(add);
         message('This title is not in Radarr or Sonarr yet.');
     });
     }
