@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/fredysomy/reco-jellyfin-release-picker/main/assets/thumb.png",
     "versions": [
       {
+        "version": "1.8.8.0",
+        "changelog": "1.8.8: request flow now shows release results without downloading.\n\n- Requests remain unmonitored\n- Releases are searched and displayed automatically after the request\n- Only pressing an individual Grab button sends a release to Radarr or Sonarr\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.8.0",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/fredysomy/reco-jellyfin-release-picker/releases/download/v1.8.8.0/RecoPlus_1.8.8.0.zip",
+        "checksum": "3dedbdd96b53c35c807d4dfa5c533c40",
+        "timestamp": "2026-12-29T14:50:00Z"
+      },
+      {
         "version": "1.8.7.0",
         "changelog": "1.8.7: request flow no longer searches or downloads automatically.\n\n- Requesting a missing movie/show adds it unmonitored only\n- Release search is now explicit\n- Release grabbing remains available only after selecting a release\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.7.0",
         "targetAbi": "12.2.0.0",

@@ -110,7 +110,7 @@
         return releaseApi('Releases/Picker/Lookup?mediaType=' + encodeURIComponent(mediaType) + '&tmdbId=' + encodeURIComponent(tmdbId));
     }
     function waitForArr(attempt) {
-        lookup().then(function (target) { showTarget(target, false); }, function () {
+        lookup().then(function (target) { showTarget(target, true); }, function () {
             if (attempt >= 15) {
                 controls.textContent = '';
                 message('Added/requested. Radarr or Sonarr is still preparing it; try again shortly.');
