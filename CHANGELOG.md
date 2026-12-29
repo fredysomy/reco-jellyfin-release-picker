@@ -450,6 +450,8 @@ Jellyfin 12.2 and later 12.x.
 - **1.0.1** (2026-10-19) — historique lu en une seule requête légère (corrige la saturation mémoire de Jellyfin causée par les requêtes favoris par compte) ; demandes = signal de court terme, en tête seulement après une arrivée récente ; calculs visibles dans Tâches planifiées ; tests Seerr/webhook avec les valeurs saisies ; un seul bouton Enregistrer ; page réorganisée en onglets ; Jellyseerr → Seerr.
 
 [Unreleased]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...HEAD
+[1.8.3]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.2.0...v1.8.3.0
+[1.8.2]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.1.0...v1.8.2.0
 [1.8.1]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...v1.8.1.0
 [1.8.0]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.7.1.0...v1.8.0.0
 [1.7.1]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.7.0.0...v1.7.1.0
