@@ -9,6 +9,13 @@ pre-releases.
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-29
+
+Jellyfin 12.2 to 12.4. Refactored the release-picker script to preserve the web-client health limits.
+
+### Fixed
+- The release picker remains available while the main home-screen script stays within the supported size and function limits.
+
 ## [1.8.3] - 2026-12-29
 
 Jellyfin 12.2 to 12.4. Corrected translated settings descriptions for the language-aware recommendation controls.
@@ -450,6 +457,7 @@ Jellyfin 12.2 and later 12.x.
 - **1.0.1** (2026-10-19) — historique lu en une seule requête légère (corrige la saturation mémoire de Jellyfin causée par les requêtes favoris par compte) ; demandes = signal de court terme, en tête seulement après une arrivée récente ; calculs visibles dans Tâches planifiées ; tests Seerr/webhook avec les valeurs saisies ; un seul bouton Enregistrer ; page réorganisée en onglets ; Jellyseerr → Seerr.
 
 [Unreleased]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...HEAD
+[1.8.4]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.3.0...v1.8.4.0
 [1.8.3]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.2.0...v1.8.3.0
 [1.8.2]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.1.0...v1.8.2.0
 [1.8.1]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...v1.8.1.0
