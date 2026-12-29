@@ -9,6 +9,13 @@ pre-releases.
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-29
+
+Jellyfin 12.2 to 12.4. Corrected translated settings descriptions for the language-aware recommendation controls.
+
+### Fixed
+- The language recommendation settings are now present in all supported interface dictionaries.
+
 ## [1.8.2] - 2026-12-29
 
 Jellyfin 12.2 to 12.4. Language-aware recommendations and the Seerr release picker update.

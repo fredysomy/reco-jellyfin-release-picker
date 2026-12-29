@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "1.8.2 (Jellyfin 12.2 to 12.4): language-aware recommendations and the Seerr release picker update.\n\n- Original language now influences recommendation ranking\n- Malayalam, English, Hindi and other common languages are recognized\n- Smaller language preferences are explored from 5% of liked titles\n- Missing Radarr/Sonarr titles are added unmonitored before release search\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.2.0",
+  "changelog": "1.8.3 (Jellyfin 12.2 to 12.4): language-aware recommendations and the Seerr release picker update.\n\n- Original language now influences recommendation ranking\n- Malayalam, English, Hindi and other common languages are recognized\n- Smaller language preferences are explored from 5% of liked titles\n- Missing Radarr/Sonarr titles are added unmonitored before release search\n- Updated translated settings descriptions\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.3.0",
   "description": "Personal recommendations that replace Jellyfin's own, with a Radarr and Sonarr release picker.",
   "guid": "af1d4385-4a91-48e9-9684-d526746eb2c8",
   "imagePath": "thumb.png",
@@ -9,7 +9,7 @@
   "owner": "crocodile13",
   "targetAbi": "12.2.0.0",
   "timestamp": "2026-12-29T00:00:00.0000000Z",
-  "version": "1.8.2.0",
+  "version": "1.8.3.0",
   "status": "Active",
   "autoUpdate": true,
   "assemblies": [
