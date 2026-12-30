@@ -55,6 +55,7 @@ public sealed class PickerTargetBody
 [Route("RecoPlus")]
 public sealed class ReleasesController : RecoControllerBase
 {
+    private const int MaxGuidLength = 8192;
     private readonly ReleaseService _releases;
     private readonly SecretStore _secrets;
     private readonly RecoService _reco;
@@ -239,7 +240,7 @@ public sealed class ReleasesController : RecoControllerBase
     public async Task<ActionResult> PickerGrab([FromBody] PickerTargetBody body, CancellationToken ct)
     {
         if (body is null || !ValidMedia(body.MediaType) || body.TmdbId <= 0 || string.IsNullOrWhiteSpace(body.Guid)
-            || body.Guid.Length > 2048 || body.IndexerId <= 0)
+            || body.Guid.Length > MaxGuidLength || body.IndexerId <= 0)
         {
             return BadRequest(Msg("invalid values"));
         }
@@ -505,7 +506,7 @@ public sealed class ReleasesController : RecoControllerBase
     }
 
     private static bool ValidGrab(GrabBody? body)
-        => body is not null && !string.IsNullOrWhiteSpace(body.Guid) && body.Guid.Length <= 2048 && body.IndexerId > 0;
+        => body is not null && !string.IsNullOrWhiteSpace(body.Guid) && body.Guid.Length <= MaxGuidLength && body.IndexerId > 0;
 
     private static bool CallFailed(Exception ex, CancellationToken ct)
         => !ct.IsCancellationRequested && ex is ArrException or HttpRequestException or TaskCanceledException or JsonException or IOException;

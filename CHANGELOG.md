@@ -9,6 +9,13 @@ pre-releases.
 
 ## [Unreleased]
 
+## [1.8.10] - 2026-12-30
+
+Jellyfin 12.2 to 12.4. Keep full magnet release identifiers so grabbing long-link torrent releases works.
+
+### Fixed
+- Grabbing a Sonarr episode whose magnet link is longer than 500 characters no longer fails with a 404: release identifiers are kept intact (up to 8 KB) in search results and grab requests.
+
 ## [1.8.9] - 2026-12-30
 
 Jellyfin 12.2 to 12.4. Release picker Details and torrent file listings for movies and series.
@@ -482,6 +489,7 @@ Jellyfin 12.2 and later 12.x.
 - **1.0.1** (2026-10-19) — historique lu en une seule requête légère (corrige la saturation mémoire de Jellyfin causée par les requêtes favoris par compte) ; demandes = signal de court terme, en tête seulement après une arrivée récente ; calculs visibles dans Tâches planifiées ; tests Seerr/webhook avec les valeurs saisies ; un seul bouton Enregistrer ; page réorganisée en onglets ; Jellyseerr → Seerr.
 
 [Unreleased]: https://github.com/crocodile13/jellyfin-plugin-recoplus/compare/v1.8.0.0...HEAD
+[1.8.10]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.9.0...v1.8.10.0
 [1.8.9]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.8.0...v1.8.9.0
 [1.8.5]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.4.0...v1.8.5.0
 [1.8.4]: https://github.com/fredysomy/reco-jellyfin-release-picker/compare/v1.8.3.0...v1.8.4.0

@@ -141,7 +141,7 @@ internal static class ReleaseMapper
 
     private static ReleaseEntry? Release(JsonElement r)
     {
-        var guid = ArrJson.Str(r, "guid");
+        var guid = ArrJson.RawStr(r, "guid", 8192);
         var indexerId = ArrJson.Int(r, "indexerId");
         if (guid.Length == 0 || indexerId <= 0)
         {
