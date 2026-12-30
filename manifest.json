@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/fredysomy/reco-jellyfin-release-picker/main/assets/thumb.png",
     "versions": [
       {
+        "version": "1.8.10.0",
+        "changelog": "1.8.10 (Jellyfin 12.2 to 12.4): keep full magnet release identifiers so grabbing long-link torrent releases works.\n\n### Fixed\n- Grabbing a Sonarr episode whose magnet link is longer than 500 characters no longer fails with a 404: release identifiers are kept intact (up to 8 KB) in search results and grab requests.\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.10.0",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/fredysomy/reco-jellyfin-release-picker/releases/download/v1.8.10.0/RecoPlus_1.8.10.0.zip",
+        "checksum": "f9d45cb92243b549ae595ea9956bfedf",
+        "timestamp": "2026-12-30T03:41:31Z"
+      },
+      {
         "version": "1.8.9.0",
         "changelog": "1.8.9 (Jellyfin 12.2 to 12.4): release picker Details and torrent file listings for movies and series.\n\n- Details drawer with release, quality/scoring, TV mapping or movie IDs, rejection reasons and raw JSON\n- Files drawer listing torrent contents through Prowlarr links, .torrent files, magnet links or the torrent metadata helper\n- New Prowlarr and torrent files helper settings (helper token stored bound to its URL)\n- Responsive mobile release cards and full-screen details drawer\n\nSettings are kept. Release notes: https://github.com/fredysomy/reco-jellyfin-release-picker/releases/tag/v1.8.9.0",
         "targetAbi": "12.2.0.0",
